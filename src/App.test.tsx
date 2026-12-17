@@ -15,6 +15,115 @@ import {
   type TianshuLocaleHost,
 } from './i18n/locale'
 
+const SAMPLE_SCHEMES = [
+  {
+    id: 1,
+    tenantId: 1,
+    appCode: 'smart-reader',
+    nameZh: 'Smart Reader 阅读会员',
+    nameEn: 'Smart Reader Membership',
+    schemeType: 'PRODUCT_SUBSCRIPTION',
+    primaryQuotaCode: 'AI_CREDITS',
+    description: '学术阅读订阅体系',
+    status: 'ACTIVE',
+    sortOrder: 10,
+    planCount: 2,
+    entitlementCount: 3,
+  },
+  {
+    id: 2,
+    tenantId: 1,
+    appCode: 'developer-api',
+    nameZh: '开放平台 API 会员',
+    nameEn: 'Developer API Membership',
+    schemeType: 'API_METERING',
+    primaryQuotaCode: 'API_TOKENS',
+    description: '开放接口计量体系',
+    status: 'ACTIVE',
+    sortOrder: 20,
+    planCount: 2,
+    entitlementCount: 3,
+  },
+]
+
+const SAMPLE_ENTITLEMENTS = [
+  {
+    id: 1,
+    tenantId: 1,
+    appCode: 'smart-reader',
+    entitlementCode: 'monthly_ai_credits',
+    nameZh: '周期 AI 额度',
+    nameEn: 'Periodic AI Credits',
+    category: 'QUOTA',
+    valueType: 'NUMBER',
+    unitZh: '积分/月',
+    unitEn: 'credits/mo',
+    defaultValue: '50',
+    status: 'ACTIVE',
+    sortOrder: 10,
+  },
+  {
+    id: 2,
+    tenantId: 1,
+    appCode: 'smart-reader',
+    entitlementCode: 'max_online_devices',
+    nameZh: '并发在线设备上限',
+    nameEn: 'Max Online Devices',
+    category: 'LIMIT',
+    valueType: 'NUMBER',
+    unitZh: '台',
+    unitEn: 'devices',
+    defaultValue: '2',
+    status: 'ACTIVE',
+    sortOrder: 20,
+  },
+  {
+    id: 3,
+    tenantId: 1,
+    appCode: 'smart-reader',
+    entitlementCode: 'ai_deep_research_enabled',
+    nameZh: 'AI 深度综述引擎',
+    nameEn: 'AI Deep Research Engine',
+    category: 'FEATURE',
+    valueType: 'BOOLEAN',
+    unitZh: '',
+    unitEn: '',
+    defaultValue: 'false',
+    status: 'ACTIVE',
+    sortOrder: 30,
+  },
+  {
+    id: 11,
+    tenantId: 1,
+    appCode: 'developer-api',
+    entitlementCode: 'rpm_rate_limit',
+    nameZh: '并发速率限额',
+    nameEn: 'Rate Limit (RPM)',
+    category: 'LIMIT',
+    valueType: 'NUMBER',
+    unitZh: 'RPM',
+    unitEn: 'RPM',
+    defaultValue: '60',
+    status: 'ACTIVE',
+    sortOrder: 30,
+  },
+  {
+    id: 12,
+    tenantId: 1,
+    appCode: 'developer-api',
+    entitlementCode: 'webhook_push_enabled',
+    nameZh: '事件 Webhook 推送',
+    nameEn: 'Event Webhook Push',
+    category: 'FEATURE',
+    valueType: 'BOOLEAN',
+    unitZh: '',
+    unitEn: '',
+    defaultValue: 'false',
+    status: 'ACTIVE',
+    sortOrder: 40,
+  },
+]
+
 const SAMPLE_PLANS = [
   {
     id: 1,
@@ -23,6 +132,7 @@ const SAMPLE_PLANS = [
     planCode: 'FREE',
     nameZh: '免费基础版',
     nameEn: 'Free Starter',
+    memberType: 'INDIVIDUAL',
     tierLevel: 0,
     billingCycle: 'FOREVER',
     priceCents: 0,
@@ -32,12 +142,10 @@ const SAMPLE_PLANS = [
     maxOnlineDevices: 2,
     features: {
       max_online_devices: 2,
-      cross_paper_qa_max_docs: 3,
-      cloud_sync_storage_mb: 512,
       ai_deep_research_enabled: false,
-      pdf_ocr_pages_monthly: 50,
     },
     featuresJson: '{}',
+    description: '',
     status: 'ACTIVE',
     sortOrder: 10,
   },
@@ -46,8 +154,9 @@ const SAMPLE_PLANS = [
     tenantId: 1,
     appCode: 'smart-reader',
     planCode: 'SCHOLAR',
-    nameZh: '学术教育版 (.edu)',
-    nameEn: 'Scholar Edition (.edu)',
+    nameZh: '学术教育版',
+    nameEn: 'Scholar Edition',
+    memberType: 'ACADEMIC',
     tierLevel: 10,
     billingCycle: 'MONTHLY',
     priceCents: 1900,
@@ -57,64 +166,62 @@ const SAMPLE_PLANS = [
     maxOnlineDevices: 4,
     features: {
       max_online_devices: 4,
-      cross_paper_qa_max_docs: 25,
-      cloud_sync_storage_mb: 10240,
       ai_deep_research_enabled: true,
-      pdf_ocr_pages_monthly: 1000,
     },
     featuresJson: '{}',
+    description: '',
     status: 'ACTIVE',
     sortOrder: 20,
   },
   {
-    id: 3,
+    id: 11,
     tenantId: 1,
-    appCode: 'smart-reader',
-    planCode: 'PRO_MONTHLY',
-    nameZh: 'Pro 专业版（月付）',
-    nameEn: 'Pro Monthly',
-    tierLevel: 20,
+    appCode: 'developer-api',
+    planCode: 'DEV_GROWTH',
+    nameZh: '开发者成长版',
+    nameEn: 'Developer Growth',
+    memberType: 'INDIVIDUAL',
+    tierLevel: 10,
     billingCycle: 'MONTHLY',
-    priceCents: 3900,
-    currency: 'CNY',
-    eduOnly: false,
-    monthlyAiCredits: 1500,
-    maxOnlineDevices: 5,
-    features: {
-      max_online_devices: 5,
-      cross_paper_qa_max_docs: 50,
-      cloud_sync_storage_mb: 20480,
-      ai_deep_research_enabled: true,
-      pdf_ocr_pages_monthly: 3000,
-    },
-    featuresJson: '{}',
-    status: 'ACTIVE',
-    sortOrder: 30,
-  },
-  {
-    id: 4,
-    tenantId: 1,
-    appCode: 'smart-reader',
-    planCode: 'PRO_YEARLY',
-    nameZh: 'Pro 专业版（年付）',
-    nameEn: 'Pro Annual',
-    tierLevel: 30,
-    billingCycle: 'YEARLY',
-    priceCents: 36800,
+    priceCents: 9900,
     currency: 'CNY',
     eduOnly: false,
     monthlyAiCredits: 2000,
-    maxOnlineDevices: 5,
+    maxOnlineDevices: 10,
     features: {
-      max_online_devices: 5,
-      cross_paper_qa_max_docs: 100,
-      cloud_sync_storage_mb: 51200,
-      ai_deep_research_enabled: true,
-      pdf_ocr_pages_monthly: 5000,
+      max_online_devices: 10,
+      rpm_rate_limit: 600,
+      webhook_push_enabled: false,
     },
     featuresJson: '{}',
+    description: '',
     status: 'ACTIVE',
-    sortOrder: 40,
+    sortOrder: 10,
+  },
+  {
+    id: 12,
+    tenantId: 1,
+    appCode: 'developer-api',
+    planCode: 'API_ENTERPRISE',
+    nameZh: '企业高并发专线版',
+    nameEn: 'Enterprise Dedicated API',
+    memberType: 'ENTERPRISE',
+    tierLevel: 30,
+    billingCycle: 'YEARLY',
+    priceCents: 499900,
+    currency: 'CNY',
+    eduOnly: false,
+    monthlyAiCredits: 50000,
+    maxOnlineDevices: 50,
+    features: {
+      max_online_devices: 50,
+      rpm_rate_limit: 6000,
+      webhook_push_enabled: true,
+    },
+    featuresJson: '{}',
+    description: '',
+    status: 'ACTIVE',
+    sortOrder: 20,
   },
 ]
 
@@ -156,20 +263,65 @@ function createFetchMock(recorded: RecordedCall[]) {
       return jsonResp({
         activePaidSubscriptions: 42,
         scholarSubscriptions: 18,
+        totalSchemes: 2,
         totalPlans: 4,
+        activePlans: 4,
         totalWallets: 156,
         totalCreditsGranted: 98500,
         totalCreditsConsumed: 41200,
         planDistribution: SAMPLE_PLANS.map((p, idx) => ({
+          appCode: p.appCode,
           planCode: p.planCode,
           nameZh: p.nameZh,
           nameEn: p.nameEn,
+          memberType: p.memberType,
           tierLevel: p.tierLevel,
           billingCycle: p.billingCycle,
           priceCents: p.priceCents,
+          currency: p.currency,
+          status: p.status,
           activeSubscriptions: idx === 0 ? 114 : 14,
         })),
       })
+    }
+
+    if (url.includes('/api/v1/bodu/admin/schemes') && method === 'GET') {
+      return jsonResp(SAMPLE_SCHEMES)
+    }
+
+    if (url.includes('/api/v1/bodu/admin/schemes') && method === 'POST') {
+      const payload = rawBody as Record<string, unknown>
+      return jsonResp({
+        id: 100,
+        tenantId: 1,
+        appCode: payload.appCode,
+        nameZh: payload.nameZh,
+        nameEn: payload.nameEn,
+        schemeType: payload.schemeType,
+        primaryQuotaCode: payload.primaryQuotaCode,
+        description: payload.description ?? '',
+        status: 'ACTIVE',
+        sortOrder: 50,
+        planCount: 0,
+        entitlementCount: 2,
+      })
+    }
+
+    if (url.includes('/api/v1/bodu/admin/entitlements') && method === 'GET') {
+      return jsonResp(SAMPLE_ENTITLEMENTS)
+    }
+
+    if (url.includes('/api/v1/bodu/admin/entitlements') && method === 'POST') {
+      const payload = rawBody as Record<string, unknown>
+      return jsonResp({
+        id: 200,
+        tenantId: 1,
+        ...payload,
+      })
+    }
+
+    if (url.includes('/api/v1/bodu/admin/plans/matrix') && method === 'PUT') {
+      return jsonResp(SAMPLE_PLANS)
     }
 
     if (url.includes('/api/v1/bodu/admin/plans') && method === 'GET') {
@@ -179,8 +331,9 @@ function createFetchMock(recorded: RecordedCall[]) {
     if (url.includes('/api/v1/bodu/admin/plans') && method === 'POST') {
       const payload = rawBody as Record<string, unknown>
       return jsonResp({
-        ...SAMPLE_PLANS[2],
+        ...SAMPLE_PLANS[1],
         id: 100000,
+        appCode: payload.appCode,
         planCode: payload.planCode,
         nameZh: payload.nameZh,
         nameEn: payload.nameEn,
@@ -192,17 +345,17 @@ function createFetchMock(recorded: RecordedCall[]) {
         tenantId: 1,
         customerId: 100001,
         appCode: 'smart-reader',
-        activePlanCode: 'PRO_MONTHLY',
-        activePlanName: 'Pro Monthly',
-        tierLevel: 20,
+        activePlanCode: 'SCHOLAR',
+        activePlanName: 'Scholar Edition',
+        tierLevel: 10,
         expiresAt: '2027-01-15T00:00:00Z',
-        maxOnlineDevices: 5,
-        features: { max_online_devices: 5 },
+        maxOnlineDevices: 4,
+        features: { max_online_devices: 4 },
         quotas: {
           AI_CREDITS: {
-            periodicBalance: 1500,
+            periodicBalance: 1000,
             permanentBalance: 100,
-            totalAvailable: 1600,
+            totalAvailable: 1100,
             periodResetAt: '2027-01-15T00:00:00Z',
           },
         },
@@ -218,8 +371,8 @@ function createFetchMock(recorded: RecordedCall[]) {
             customerId: 100001,
             appCode: 'smart-reader',
             planCode: 'SCHOLAR',
-            planNameZh: '学术教育版 (.edu)',
-            planNameEn: 'Scholar Edition (.edu)',
+            planNameZh: '学术教育版',
+            planNameEn: 'Scholar Edition',
             status: 'ACTIVE',
             sourceType: 'LIESI_REDEEM',
             idempotencyKey: 'liesi-sub-100001',
@@ -323,7 +476,7 @@ function renderBoduApp(initialPath = '/bodu/overview') {
   )
 }
 
-describe('Bodu Operations Workbench App', () => {
+describe('Bodu Unified Membership Hub Workbench App', () => {
   let recordedCalls: RecordedCall[]
 
   beforeEach(async () => {
@@ -342,7 +495,7 @@ describe('Bodu Operations Workbench App', () => {
     vi.unstubAllGlobals()
   })
 
-  it('renders overview KPIs and switches Tianshu zh-CN / en-US locale with Accept-Language header and tianshuLocaleHost bridge', async () => {
+  it('renders overview KPIs and WorkspaceList table, switching zh-CN / en-US locale via tianshuLocaleHost bridge', async () => {
     let currentHostLocale = 'zh-CN'
     let connectedChangeLocale: ((locale: string) => Promise<boolean>) | undefined
     const localeHost: TianshuLocaleHost = {
@@ -360,10 +513,10 @@ describe('Bodu Operations Workbench App', () => {
     renderBoduApp('/bodu/overview')
 
     await waitFor(() => {
-      expect(screen.getByText('生效付费订阅数')).toBeInTheDocument()
+      expect(screen.getByText('生效付费订阅')).toBeInTheDocument()
+      expect(screen.getByText('免费基础版')).toBeInTheDocument()
     })
-    expect(screen.getByText('学术教育版 (.edu) 订阅')).toBeInTheDocument()
-    expect(screen.getByText('免费基础版')).toBeInTheDocument()
+    expect(screen.getByText('开发者成长版')).toBeInTheDocument()
 
     const zhOverviewCall = recordedCalls.find(
       (c) =>
@@ -372,7 +525,6 @@ describe('Bodu Operations Workbench App', () => {
     )
     expect(zhOverviewCall).toBeDefined()
 
-    // Switch via Portal TianshuLocaleHost bridge to en-US
     expect(connectedChangeLocale).toBeTypeOf('function')
     await act(async () => {
       await connectedChangeLocale!('en-US')
@@ -380,9 +532,9 @@ describe('Bodu Operations Workbench App', () => {
 
     await waitFor(() => {
       expect(screen.getByText('Active Paid Subscriptions')).toBeInTheDocument()
+      expect(screen.getByText('Free Starter')).toBeInTheDocument()
     })
-    expect(screen.getByText('Free Starter')).toBeInTheDocument()
-    expect(screen.getByText('Scholar Edition (.edu)')).toBeInTheDocument()
+    expect(screen.getByText('Developer Growth')).toBeInTheDocument()
 
     const enOverviewCall = recordedCalls.find(
       (c) =>
@@ -391,35 +543,68 @@ describe('Bodu Operations Workbench App', () => {
     )
     expect(enOverviewCall).toBeDefined()
 
-    // Switch back to zh-CN via language toggle / storage event
     currentHostLocale = 'zh-CN'
     await act(async () => {
       applyStoredLocale('zh-CN')
     })
     await waitFor(() => {
-      expect(screen.getByText('生效付费订阅数')).toBeInTheDocument()
+      expect(screen.getByText('生效付费订阅')).toBeInTheDocument()
     })
   })
 
-  it('renders Smart Reader 4-plan entitlement matrix and creates a new plan via bodu:plan:write modal', async () => {
+  it('supports multi-scheme plan table and inline cross-tier entitlement matrix batch editing without C-end pricing cards', async () => {
     renderBoduApp('/bodu/plans')
 
     await waitFor(() => {
-      expect(screen.getByTestId('plan-card-FREE')).toBeInTheDocument()
+      expect(screen.getByTestId('scheme-item-smart-reader')).toBeInTheDocument()
+      expect(screen.getByTestId('scheme-item-developer-api')).toBeInTheDocument()
+      expect(screen.getByText('企业高并发专线版')).toBeInTheDocument()
     })
-    expect(screen.getByTestId('plan-card-SCHOLAR')).toBeInTheDocument()
-    expect(screen.getByTestId('plan-card-PRO_MONTHLY')).toBeInTheDocument()
-    expect(screen.getByTestId('plan-card-PRO_YEARLY')).toBeInTheDocument()
+    expect(screen.queryByTestId('plan-card-FREE')).toBeNull()
 
+    fireEvent.click(screen.getByTestId('scheme-item-developer-api'))
+    fireEvent.click(screen.getByText('权益矩阵'))
+
+    const webhookSwitch = await screen.findByTestId(
+      'matrix-cell-DEV_GROWTH-webhook_push_enabled',
+    )
+    fireEvent.click(webhookSwitch)
+
+    const saveMatrixBtn = await screen.findByTestId('save-matrix-btn')
+    fireEvent.click(saveMatrixBtn)
+
+    await waitFor(() => {
+      const matrixPut = recordedCalls.find(
+        (c) =>
+          c.url === '/bodu/api/v1/bodu/admin/plans/matrix' && c.method === 'PUT',
+      )
+      expect(matrixPut).toBeDefined()
+      const items = (matrixPut?.body as { items: Array<Record<string, unknown>> })
+        .items
+      expect(items).toHaveLength(1)
+      expect(items[0].planId).toBe(11)
+      expect(
+        (items[0].features as Record<string, unknown>).webhook_push_enabled,
+      ).toBe(true)
+    })
+  })
+
+  it('creates a new plan under a selected membership scheme with dynamic entitlement fields', async () => {
+    renderBoduApp('/bodu/plans')
+
+    await waitFor(() => {
+      expect(screen.getByTestId('scheme-item-developer-api')).toBeInTheDocument()
+    })
+    fireEvent.click(screen.getByTestId('scheme-item-developer-api'))
     fireEvent.click(screen.getByTestId('create-plan-btn'))
 
     const codeInput = await screen.findByPlaceholderText('TEAM_LAB')
-    fireEvent.change(codeInput, { target: { value: 'TEAM_LAB' } })
+    fireEvent.change(codeInput, { target: { value: 'API_TEAM' } })
     fireEvent.change(screen.getByLabelText('中文名称'), {
-      target: { value: '课题组团队版' },
+      target: { value: '接口团队版' },
     })
     fireEvent.change(screen.getByLabelText('英文名称'), {
-      target: { value: 'Lab Team Plan' },
+      target: { value: 'API Team Plan' },
     })
 
     fireEvent.click(screen.getByRole('button', { name: /保\s*存/ }))
@@ -430,13 +615,16 @@ describe('Bodu Operations Workbench App', () => {
           c.url === '/bodu/api/v1/bodu/admin/plans' && c.method === 'POST',
       )
       expect(postCall).toBeDefined()
+      expect((postCall?.body as Record<string, unknown>).appCode).toBe(
+        'developer-api',
+      )
       expect((postCall?.body as Record<string, unknown>).planCode).toBe(
-        'TEAM_LAB',
+        'API_TEAM',
       )
     })
   })
 
-  it('renders subscriptions and submits manual membership grant via bodu:subscription:grant modal', async () => {
+  it('renders subscriptions in WorkspaceTable and submits manual membership grant', async () => {
     renderBoduApp('/bodu/subscriptions')
 
     await waitFor(() => {
@@ -448,7 +636,7 @@ describe('Bodu Operations Workbench App', () => {
     const keyInput = await screen.findByPlaceholderText('ops-grant-2026-001')
     fireEvent.change(keyInput, { target: { value: 'ops-manual-sub-99' } })
 
-    fireEvent.click(screen.getByRole('button', { name: /确认提交/ }))
+    fireEvent.click(screen.getByRole('button', { name: /确\s*定/ }))
 
     await waitFor(() => {
       const grantCall = recordedCalls.find(
@@ -463,15 +651,14 @@ describe('Bodu Operations Workbench App', () => {
     })
   })
 
-  it('renders dual-bucket quota wallets, immutable ledger tab, and submits credit grant via bodu:quota:credit modal', async () => {
+  it('renders quota wallets & ledger in WorkspaceTable and submits manual quota credit', async () => {
     renderBoduApp('/bodu/quotas')
 
     await waitFor(() => {
       expect(screen.getByText('1100')).toBeInTheDocument()
     })
 
-    // Switch to Immutable Quota Ledger tab
-    fireEvent.click(screen.getByRole('tab', { name: '不可变幂等流水账本' }))
+    fireEvent.click(screen.getByText('账本流水'))
 
     await waitFor(() => {
       expect(screen.getByText('qa-dual-bucket-01')).toBeInTheDocument()
@@ -479,12 +666,11 @@ describe('Bodu Operations Workbench App', () => {
     expect(screen.getByText('-50')).toBeInTheDocument()
     expect(screen.getByText('-10')).toBeInTheDocument()
 
-    // Open Manual Credit Grant modal
     fireEvent.click(screen.getByTestId('credit-quota-btn'))
     const keyInput = await screen.findByPlaceholderText('ops-credit-2026-001')
     fireEvent.change(keyInput, { target: { value: 'ops-credit-bonus-88' } })
 
-    fireEvent.click(screen.getByRole('button', { name: /确认提交/ }))
+    fireEvent.click(screen.getByRole('button', { name: /确\s*定/ }))
 
     await waitFor(() => {
       const creditCall = recordedCalls.find(

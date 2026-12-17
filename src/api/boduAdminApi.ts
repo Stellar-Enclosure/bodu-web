@@ -17,34 +17,125 @@ export interface PageResult<T> {
   readonly pageSize: number
 }
 
+export type MemberType =
+  | 'INDIVIDUAL'
+  | 'ACADEMIC'
+  | 'TEAM'
+  | 'ENTERPRISE'
+  | 'VIP'
+  | string
+
+export type BillingCycle =
+  | 'FOREVER'
+  | 'MONTHLY'
+  | 'QUARTERLY'
+  | 'YEARLY'
+  | 'ONE_TIME'
+  | string
+
+export type SchemeType =
+  | 'PRODUCT_SUBSCRIPTION'
+  | 'API_METERING'
+  | 'TEAM_SEAT'
+  | 'VIP_CLUB'
+  | string
+
+export type EntitlementCategory =
+  | 'QUOTA'
+  | 'LIMIT'
+  | 'FEATURE'
+  | 'SERVICE'
+  | string
+
+export type EntitlementValueType = 'BOOLEAN' | 'NUMBER' | 'STRING' | string
+
+export interface AdminSchemeItem {
+  readonly id: number | null
+  readonly tenantId: number
+  readonly appCode: string
+  readonly nameZh: string
+  readonly nameEn: string
+  readonly schemeType: SchemeType
+  readonly primaryQuotaCode: string
+  readonly description: string
+  readonly status: 'ACTIVE' | 'INACTIVE' | string
+  readonly sortOrder: number
+  readonly planCount: number
+  readonly entitlementCount: number
+  readonly createdAt?: string
+  readonly updatedAt?: string
+}
+
+export interface AdminSchemeUpsertPayload {
+  readonly appCode: string
+  readonly nameZh: string
+  readonly nameEn: string
+  readonly schemeType: SchemeType
+  readonly primaryQuotaCode: string
+  readonly description?: string
+  readonly status: string
+  readonly sortOrder: number
+}
+
+export interface AdminEntitlementDefItem {
+  readonly id: number
+  readonly tenantId: number
+  readonly appCode: string
+  readonly entitlementCode: string
+  readonly nameZh: string
+  readonly nameEn: string
+  readonly category: EntitlementCategory
+  readonly valueType: EntitlementValueType
+  readonly unitZh: string
+  readonly unitEn: string
+  readonly defaultValue: string
+  readonly status: 'ACTIVE' | 'INACTIVE' | string
+  readonly sortOrder: number
+  readonly createdAt?: string
+  readonly updatedAt?: string
+}
+
+export interface AdminEntitlementDefUpsertPayload {
+  readonly appCode: string
+  readonly entitlementCode: string
+  readonly nameZh: string
+  readonly nameEn: string
+  readonly category: EntitlementCategory
+  readonly valueType: EntitlementValueType
+  readonly unitZh?: string
+  readonly unitEn?: string
+  readonly defaultValue?: string
+  readonly status: string
+  readonly sortOrder: number
+}
+
 export interface PlanDistributionItem {
+  readonly appCode?: string
   readonly planCode: string
   readonly nameZh: string
   readonly nameEn: string
+  readonly memberType?: MemberType
   readonly tierLevel: number
-  readonly billingCycle: string
+  readonly billingCycle: BillingCycle
   readonly priceCents: number
+  readonly currency?: string
+  readonly status?: string
   readonly activeSubscriptions: number
 }
 
 export interface AdminOverviewData {
   readonly activePaidSubscriptions: number
   readonly scholarSubscriptions: number
+  readonly totalSchemes?: number
   readonly totalPlans: number
+  readonly activePlans?: number
   readonly totalWallets: number
   readonly totalCreditsGranted: number
   readonly totalCreditsConsumed: number
   readonly planDistribution: readonly PlanDistributionItem[]
 }
 
-export interface PlanFeatureMatrix {
-  readonly max_online_devices?: number
-  readonly cross_paper_qa_max_docs?: number
-  readonly cloud_sync_storage_mb?: number
-  readonly ai_deep_research_enabled?: boolean
-  readonly pdf_ocr_pages_monthly?: number
-  readonly [key: string]: unknown
-}
+export type PlanFeatureMatrix = Record<string, unknown>
 
 export interface AdminPlanItem {
   readonly id: number
@@ -53,8 +144,9 @@ export interface AdminPlanItem {
   readonly planCode: string
   readonly nameZh: string
   readonly nameEn: string
+  readonly memberType?: MemberType
   readonly tierLevel: number
-  readonly billingCycle: 'FOREVER' | 'MONTHLY' | 'YEARLY' | string
+  readonly billingCycle: BillingCycle
   readonly priceCents: number
   readonly currency: string
   readonly eduOnly: boolean
@@ -62,6 +154,7 @@ export interface AdminPlanItem {
   readonly maxOnlineDevices: number
   readonly features: PlanFeatureMatrix
   readonly featuresJson: string
+  readonly description?: string
   readonly status: 'ACTIVE' | 'INACTIVE' | string
   readonly sortOrder: number
   readonly createdAt?: string
@@ -73,16 +166,26 @@ export interface AdminPlanUpsertPayload {
   readonly planCode: string
   readonly nameZh: string
   readonly nameEn: string
+  readonly memberType?: MemberType
   readonly tierLevel: number
-  readonly billingCycle: string
+  readonly billingCycle: BillingCycle
   readonly priceCents: number
   readonly currency?: string
-  readonly eduOnly: boolean
+  readonly eduOnly?: boolean
   readonly monthlyAiCredits: number
   readonly maxOnlineDevices: number
   readonly features: Record<string, unknown>
+  readonly description?: string
   readonly status: string
   readonly sortOrder: number
+}
+
+export interface MatrixPlanUpdateItem {
+  readonly planId: number
+  readonly monthlyAiCredits?: number
+  readonly maxOnlineDevices?: number
+  readonly features?: Record<string, unknown>
+  readonly status?: string
 }
 
 export interface CustomerSubscriptionItem {
@@ -261,16 +364,96 @@ async function requestAdmin<T>(
   return parsed.data
 }
 
-export function fetchBoduOverview(signal?: AbortSignal): Promise<AdminOverviewData> {
-  return requestAdmin<AdminOverviewData>('/overview', { signal })
+export function fetchBoduOverview(
+  appCode?: string,
+  signal?: AbortSignal,
+): Promise<AdminOverviewData> {
+  return requestAdmin<AdminOverviewData>('/overview', {
+    params: { appCode },
+    signal,
+  })
+}
+
+export function fetchBoduSchemes(
+  signal?: AbortSignal,
+): Promise<readonly AdminSchemeItem[]> {
+  return requestAdmin<readonly AdminSchemeItem[]>('/schemes', { signal })
+}
+
+export function createBoduScheme(
+  payload: AdminSchemeUpsertPayload,
+): Promise<AdminSchemeItem> {
+  return requestAdmin<AdminSchemeItem>('/schemes', {
+    method: 'POST',
+    body: payload,
+  })
+}
+
+export function updateBoduScheme(
+  id: number,
+  payload: AdminSchemeUpsertPayload,
+): Promise<AdminSchemeItem> {
+  return requestAdmin<AdminSchemeItem>(`/schemes/${id}`, {
+    method: 'PUT',
+    body: payload,
+  })
+}
+
+export function fetchBoduEntitlements(
+  appCode?: string,
+  signal?: AbortSignal,
+): Promise<readonly AdminEntitlementDefItem[]> {
+  return requestAdmin<readonly AdminEntitlementDefItem[]>('/entitlements', {
+    params: { appCode },
+    signal,
+  })
+}
+
+export function createBoduEntitlement(
+  payload: AdminEntitlementDefUpsertPayload,
+): Promise<AdminEntitlementDefItem> {
+  return requestAdmin<AdminEntitlementDefItem>('/entitlements', {
+    method: 'POST',
+    body: payload,
+  })
+}
+
+export function updateBoduEntitlement(
+  id: number,
+  payload: AdminEntitlementDefUpsertPayload,
+): Promise<AdminEntitlementDefItem> {
+  return requestAdmin<AdminEntitlementDefItem>(`/entitlements/${id}`, {
+    method: 'PUT',
+    body: payload,
+  })
+}
+
+export interface PlanQueryFilters {
+  readonly appCode?: string
+  readonly memberType?: string
+  readonly billingCycle?: string
+  readonly status?: string
+  readonly keyword?: string
 }
 
 export function fetchBoduPlans(
-  appCode?: string,
+  filters?: string | PlanQueryFilters,
   signal?: AbortSignal,
 ): Promise<readonly AdminPlanItem[]> {
+  const params =
+    typeof filters === 'string'
+      ? { appCode: filters }
+      : filters
+        ? {
+            appCode: filters.appCode,
+            memberType: filters.memberType,
+            billingCycle: filters.billingCycle,
+            status: filters.status,
+            keyword: filters.keyword,
+          }
+        : undefined
   return requestAdmin<readonly AdminPlanItem[]>('/plans', {
-    params: { appCode },
+    params,
     signal,
   })
 }
@@ -292,11 +475,22 @@ export function updateBoduPlan(
   })
 }
 
+export function updateBoduPlanMatrix(
+  items: readonly MatrixPlanUpdateItem[],
+): Promise<readonly AdminPlanItem[]> {
+  return requestAdmin<readonly AdminPlanItem[]>('/plans/matrix', {
+    method: 'PUT',
+    body: { items },
+  })
+}
+
 export function fetchBoduSubscriptions(
   filters: {
     readonly customerId?: number
+    readonly appCode?: string
     readonly planCode?: string
     readonly status?: string
+    readonly sourceType?: string
     readonly pageNo?: number
     readonly pageSize?: number
   },
@@ -305,8 +499,10 @@ export function fetchBoduSubscriptions(
   return requestAdmin<PageResult<CustomerSubscriptionItem>>('/subscriptions', {
     params: {
       customerId: filters.customerId,
+      appCode: filters.appCode,
       planCode: filters.planCode,
       status: filters.status,
+      sourceType: filters.sourceType,
       pageNo: filters.pageNo ?? 1,
       pageSize: filters.pageSize ?? 20,
     },
@@ -355,6 +551,8 @@ export function creditBoduQuota(payload: QuotaCreditPayload): Promise<QuotaWalle
 export function fetchBoduQuotaLedger(
   filters: {
     readonly customerId?: number
+    readonly appCode?: string
+    readonly quotaCode?: string
     readonly txType?: string
     readonly sourceType?: string
     readonly pageNo?: number
@@ -365,6 +563,8 @@ export function fetchBoduQuotaLedger(
   return requestAdmin<PageResult<QuotaLedgerItem>>('/quotas/ledger', {
     params: {
       customerId: filters.customerId,
+      appCode: filters.appCode,
+      quotaCode: filters.quotaCode,
       txType: filters.txType,
       sourceType: filters.sourceType,
       pageNo: filters.pageNo ?? 1,

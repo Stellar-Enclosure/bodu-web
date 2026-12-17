@@ -103,14 +103,14 @@ export function BoduLayout() {
         },
       ],
     },
-    footer: { version: '0.1.0' },
+    footer: { version: '0.2.0' },
     contentStyle: {
       height: '100%',
       minHeight: 0,
       display: 'flex',
       flexDirection: 'column',
-      overflow: 'auto',
-      padding: 16,
+      overflow: 'hidden',
+      padding: 12,
     },
   }
 
@@ -129,7 +129,7 @@ export function BoduLayout() {
           flexDirection: 'column',
           flex: '1 1 0%',
           minHeight: 0,
-          overflow: 'auto',
+          overflow: 'hidden',
         }}
       >
         <Outlet />
