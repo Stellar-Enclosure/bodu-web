@@ -50,7 +50,6 @@ export const boduCatalogs: BoduCatalogResources = {
     },
     'bodu.overview': {
       title: '会员经营概览',
-      subtitle: '实时洞察 Smart Reader 等 C 端应用的付费会员订阅规模、学术教育版分布与双池 AI 算力积分消耗。',
       kpiActivePaid: '生效付费订阅数',
       kpiActivePaidHint: '不含免费基础版的当前有效会员订阅',
       kpiScholar: '学术教育版 (.edu) 订阅',
@@ -70,7 +69,6 @@ export const boduCatalogs: BoduCatalogResources = {
     },
     'bodu.plans': {
       title: '会员套餐与权益矩阵',
-      subtitle: '配置 C 端产品会员等级阶梯、月度重置 AI 积分、多设备并发在线上限及深度文献阅读权益开关。',
       createPlan: '新建会员套餐',
       editPlan: '编辑会员套餐',
       matrixSectionTitle: 'Smart Reader 核心套餐卡片矩阵',
@@ -114,7 +112,6 @@ export const boduCatalogs: BoduCatalogResources = {
     },
     'bodu.subscriptions': {
       title: '会员订阅与发放',
-      subtitle: '检索 C 端客户生效订阅与到期时间，支持运营人工赋权、补偿延期及活动奖励会员发放（同等级自动顺延）。',
       grantButton: '手工发放 / 顺延会员',
       filterCustomerId: '客户 ID 检索',
       filterPlanCode: '全部套餐等级',
@@ -141,7 +138,6 @@ export const boduCatalogs: BoduCatalogResources = {
     },
     'bodu.quotas': {
       title: '额度钱包与流水账本',
-      subtitle: '双池配额隔离核算：扣减时优先消耗月度周期额度（periodic_balance），不足部分自动扣减永久加油包额度（permanent_balance）。',
       tabWallets: '双池配额钱包',
       tabLedger: '不可变幂等流水账本',
       creditButton: '手工补发配额积分',
@@ -229,7 +225,6 @@ export const boduCatalogs: BoduCatalogResources = {
     },
     'bodu.overview': {
       title: 'Membership Operations Overview',
-      subtitle: 'Live operational KPIs across Smart Reader paid subscriptions, verified Scholar (.edu) memberships, and dual-bucket AI credit consumption.',
       kpiActivePaid: 'Active Paid Subscriptions',
       kpiActivePaidHint: 'Non-expired paid tier memberships excluding Free Starter',
       kpiScholar: 'Scholar (.edu) Subscriptions',
@@ -249,7 +244,6 @@ export const boduCatalogs: BoduCatalogResources = {
     },
     'bodu.plans': {
       title: 'Membership Plans & Entitlement Matrix',
-      subtitle: 'Configure ToC membership tiers, monthly periodic AI credits, concurrent online device caps, and Smart Reader feature entitlements.',
       createPlan: 'Create Membership Plan',
       editPlan: 'Edit Membership Plan',
       matrixSectionTitle: 'Smart Reader Plan Entitlement Cards',
@@ -293,7 +287,6 @@ export const boduCatalogs: BoduCatalogResources = {
     },
     'bodu.subscriptions': {
       title: 'Customer Subscriptions & Grants',
-      subtitle: 'Inspect active customer memberships and manually grant or extend subscription durations with idempotent replay protection.',
       grantButton: 'Grant / Extend Membership',
       filterCustomerId: 'Filter by Customer ID',
       filterPlanCode: 'All Plans',
@@ -320,7 +313,6 @@ export const boduCatalogs: BoduCatalogResources = {
     },
     'bodu.quotas': {
       title: 'Quota Wallets & Immutable Ledger',
-      subtitle: 'Dual-bucket accounting deducts expiring periodic credits first and spills over into permanent bonus credits automatically.',
       tabWallets: 'Dual-Bucket Quota Wallets',
       tabLedger: 'Immutable Quota Ledger',
       creditButton: 'Grant Bonus Credits',

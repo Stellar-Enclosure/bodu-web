@@ -308,7 +308,6 @@ export function QuotasPage() {
   return (
     <PageTemplate
       title={t('title')}
-      subtitle={t('subtitle')}
       pageState={{
         loading: isRefreshing && !walletsQuery.data && !ledgerQuery.data,
         error: activeError,

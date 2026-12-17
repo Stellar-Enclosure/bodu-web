@@ -244,7 +244,6 @@ export function SubscriptionsPage() {
   return (
     <PageTemplate
       title={t('title')}
-      subtitle={t('subtitle')}
       pageState={{
         loading: isLoading && !data,
         error,
