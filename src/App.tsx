@@ -53,6 +53,7 @@ const basePath =
 
 function OidcCallbackPage() {
   const navigate = useNavigate()
+  const { isEn } = useBoduLocale()
   const [error, setError] = useState<string>('')
 
   useEffect(() => {
@@ -68,22 +69,28 @@ function OidcCallbackPage() {
         void navigate(res.returnTo || '/overview', { replace: true })
       })
       .catch((err: unknown) =>
-        setError(err instanceof Error ? err.message : 'OIDC 回调处理失败'),
+        setError(
+          err instanceof Error
+            ? err.message
+            : isEn
+              ? 'OIDC callback processing failed'
+              : 'OIDC 回调处理失败',
+        ),
       )
-  }, [navigate])
+  }, [navigate, isEn])
 
   if (error) {
     return (
       <Result
         status="error"
-        title="登录回调失败"
+        title={isEn ? 'Sign-In Callback Failed' : '登录回调失败'}
         subTitle={error}
         extra={
           <Button
             type="primary"
             onClick={() => void navigate('/overview', { replace: true })}
           >
-            返回工作台
+            {isEn ? 'Back to Workbench' : '返回工作台'}
           </Button>
         }
       />

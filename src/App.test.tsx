@@ -255,8 +255,15 @@ function createFetchMock(recorded: RecordedCall[]) {
         },
       )
 
-    if (url.startsWith('/tianshu/api/v1/tianshu/i18n/public/bundle')) {
-      return jsonResp({ namespaces: {} })
+    if (url.startsWith('/tianshu/api/v1/tianshu/i18n/runtime/pages')) {
+      const parsed = new URL(url, 'http://localhost')
+      const reqLocale = parsed.searchParams.get('locale') || 'zh-CN'
+      return jsonResp({
+        locale: reqLocale,
+        defaultLocale: 'zh-CN',
+        pages: {},
+        elements: {},
+      })
     }
 
     if (url.includes('/api/v1/bodu/admin/overview')) {
@@ -542,6 +549,14 @@ describe('Bodu Unified Membership Hub Workbench App', () => {
         c.acceptLanguage === 'en-US',
     )
     expect(enOverviewCall).toBeDefined()
+
+    const enRuntimeI18nCall = recordedCalls.find(
+      (c) =>
+        c.url.includes('/tianshu/api/v1/tianshu/i18n/runtime/pages?') &&
+        c.url.includes('locale=en-US') &&
+        c.url.includes('appCode=bodu'),
+    )
+    expect(enRuntimeI18nCall).toBeDefined()
 
     currentHostLocale = 'zh-CN'
     await act(async () => {
