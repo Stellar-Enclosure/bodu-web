@@ -28,7 +28,7 @@ export function BoduLayout() {
       {
         key: 'overview',
         label: t('navOverview'),
-        path: '/overview',
+        path: '/workbench',
         icon: <DashboardOutlined />,
       },
       {

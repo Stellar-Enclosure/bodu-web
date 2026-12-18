@@ -14,7 +14,7 @@ export interface BoduRouteDefinition {
 export const boduWorkbenchRoutes: readonly BoduRouteDefinition[] = [
   {
     pageId: 'bodu.page.overview',
-    pattern: '/overview',
+    pattern: '/workbench',
     labelZh: '会员经营概览',
     labelEn: 'Membership Overview',
   },
@@ -42,10 +42,11 @@ export const boduWorkbenchRoutes: readonly BoduRouteDefinition[] = [
 ]
 
 export function normalizeBoduRouteTarget(rawPath: string): string {
-  if (rawPath === '/' || rawPath === '/workbench') {
-    return '/overview'
+  const trimmed = rawPath.length > 1 && rawPath.endsWith('/') ? rawPath.slice(0, -1) : rawPath
+  if (!trimmed || trimmed === '/' || trimmed === '/overview' || trimmed === '/workbench') {
+    return '/workbench'
   }
-  return rawPath.length > 1 && rawPath.endsWith('/') ? rawPath.slice(0, -1) : rawPath
+  return trimmed
 }
 
 export function matchBoduRoute(rawPath: string): BoduRouteDefinition | null {

@@ -145,7 +145,8 @@ function RequireBoduAuth({ children }: { children: ReactNode }) {
 }
 
 const businessChildren = [
-  { path: 'overview', element: <OverviewPage /> },
+  { path: 'workbench', element: <OverviewPage /> },
+  { path: 'overview', element: <Navigate to="/workbench" replace /> },
   { path: 'plans', element: <PlansPage /> },
   { path: 'subscriptions', element: <SubscriptionsPage /> },
   { path: 'quotas', element: <QuotasPage /> },
@@ -164,10 +165,9 @@ const standaloneRoutes = [
       </AuthProvider>
     ),
     children: [
-      { index: true, element: <Navigate to="/overview" replace /> },
-      { path: 'workbench', element: <Navigate to="/overview" replace /> },
+      { index: true, element: <Navigate to="/workbench" replace /> },
       ...businessChildren,
-      { path: '*', element: <Navigate to="/overview" replace /> },
+      { path: '*', element: <Navigate to="/workbench" replace /> },
     ],
   },
 ]
@@ -357,7 +357,6 @@ export function App() {
             ),
             children: [
               { path: '__workbench/idle', element: null },
-              { path: 'workbench', element: <Navigate to="/overview" replace /> },
               ...businessChildren,
             ],
           },
