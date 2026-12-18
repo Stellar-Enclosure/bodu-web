@@ -12,7 +12,19 @@ import {
   type WorkspaceTableColumn,
 } from '@stellar-enclosure/stellar-enclosure-web-shared'
 import { useQuery } from '@tanstack/react-query'
-import { Input, Progress, Select, Tag, Typography } from 'antd'
+import {
+  Card,
+  Col,
+  Empty,
+  Input,
+  Progress,
+  Row,
+  Segmented,
+  Select,
+  Space,
+  Tag,
+  Typography,
+} from 'antd'
 import { useMemo, useState } from 'react'
 import {
   fetchBoduOverview,
@@ -28,12 +40,128 @@ import {
   renderMemberTypeTag,
 } from '../lib/membershipLabels'
 
+interface DonutSlice {
+  readonly key: string
+  readonly label: string
+  readonly value: number
+  readonly color: string
+}
+
+const CHART_PALETTE = ['#315acb', '#722ed1', '#13c2c2', '#52c41a', '#fa8c16', '#eb2f96'] as const
+
+function SvgDonutBreakdown({
+  ariaLabel,
+  centerLabel,
+  centerValue,
+  slices,
+  emptyLabel,
+}: {
+  ariaLabel: string
+  centerLabel: string
+  centerValue: string | number
+  slices: readonly DonutSlice[]
+  emptyLabel: string
+}) {
+  const nonZero = slices.filter((s) => s.value > 0)
+  const total = nonZero.reduce((sum, item) => sum + item.value, 0)
+  if (total === 0) {
+    return (
+      <div style={{ height: 176, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={emptyLabel} />
+      </div>
+    )
+  }
+  const radius = 48
+  const circumference = 2 * Math.PI * radius
+  const segments = nonZero.reduce<
+    Array<{ readonly slice: DonutSlice; readonly dash: number; readonly offset: number; readonly nextCum: number }>
+  >((acc, slice) => {
+    const prevCum = acc.length > 0 ? acc[acc.length - 1]!.nextCum : 0
+    const fraction = slice.value / total
+    acc.push({
+      slice,
+      dash: fraction * circumference,
+      offset: -prevCum * circumference,
+      nextCum: prevCum + fraction,
+    })
+    return acc
+  }, [])
+
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 18, flexWrap: 'wrap', minHeight: 176 }}>
+      <svg width={132} height={132} viewBox="0 0 132 132" role="img" aria-label={ariaLabel}>
+        <circle cx={66} cy={66} r={radius} fill="none" stroke="#f0f0f0" strokeWidth={18} />
+        {segments.map(({ slice, dash, offset }) => (
+          <circle
+            key={slice.key}
+            cx={66}
+            cy={66}
+            r={radius}
+            fill="none"
+            stroke={slice.color}
+            strokeWidth={18}
+            strokeDasharray={`${dash} ${circumference - dash}`}
+            strokeDashoffset={offset}
+            transform="rotate(-90 66 66)"
+          >
+            <title>{`${slice.label}: ${slice.value}`}</title>
+          </circle>
+        ))}
+        <text x={66} y={62} textAnchor="middle" style={{ fontSize: 19, fontWeight: 700, fill: '#1f2937' }}>
+          {centerValue}
+        </text>
+        <text x={66} y={80} textAnchor="middle" style={{ fontSize: 11, fill: '#6b7280' }}>
+          {centerLabel}
+        </text>
+      </svg>
+      <div style={{ flex: 1, minWidth: 150 }}>
+        {slices.map((slice) => {
+          const pct = total > 0 ? Math.round((slice.value * 100) / total) : 0
+          return (
+            <div
+              key={slice.key}
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                marginBottom: 8,
+                fontSize: 13,
+              }}
+            >
+              <Space size={8}>
+                <span
+                  style={{
+                    display: 'inline-block',
+                    width: 10,
+                    height: 10,
+                    borderRadius: '50%',
+                    background: slice.color,
+                  }}
+                />
+                <Typography.Text>{slice.label}</Typography.Text>
+              </Space>
+              <Space size={6}>
+                <Typography.Text strong>{slice.value.toLocaleString()}</Typography.Text>
+                <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+                  {`(${pct}%)`}
+                </Typography.Text>
+              </Space>
+            </div>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
 export function OverviewPage() {
   const t = useT('bodu.overview')
   const tc = useT('common')
   const { locale, isEn } = useBoduLocale()
 
   const [selectedAppCode, setSelectedAppCode] = useState<string>('')
+  const [rankDim, setRankDim] = useState<'plan' | 'scheme'>('plan')
+  const [breakdownDim, setBreakdownDim] = useState<'memberType' | 'billingCycle' | 'credits'>('memberType')
   const [keywordDraft, setKeywordDraft] = useState<string>('')
   const [keyword, setKeyword] = useState<string>('')
   const [memberType, setMemberType] = useState<string>('')
@@ -219,8 +347,100 @@ export function OverviewPage() {
     (schemes.length > 0 ? (selectedAppCode ? 1 : schemes.length) : 1)
   const activePlansCount = data?.activePlans ?? data?.totalPlans ?? 0
 
+  const topPlans = useMemo(
+    () =>
+      [...(data?.planDistribution ?? [])]
+        .sort((a, b) => b.activeSubscriptions - a.activeSubscriptions)
+        .slice(0, 6),
+    [data?.planDistribution],
+  )
+  const maxPlanSubs = useMemo(
+    () => Math.max(1, ...topPlans.map((p) => p.activeSubscriptions)),
+    [topPlans],
+  )
+  const maxSchemePlans = useMemo(
+    () => Math.max(1, ...schemes.map((s) => s.planCount + s.entitlementCount)),
+    [schemes],
+  )
+
+  const breakdownConfig = useMemo<{
+    readonly centerLabel: string
+    readonly centerValue: string | number
+    readonly slices: readonly DonutSlice[]
+  }>(() => {
+    const rows = data?.planDistribution ?? []
+    if (breakdownDim === 'credits') {
+      const remaining = Math.max(0, granted - consumed)
+      return {
+        centerLabel: t('centerCredits'),
+        centerValue: granted.toLocaleString(),
+        slices: [
+          { key: 'consumed', label: t('creditsConsumed'), value: consumed, color: '#fa8c16' },
+          { key: 'remaining', label: t('creditsRemaining'), value: remaining, color: '#315acb' },
+        ],
+      }
+    }
+    if (breakdownDim === 'billingCycle') {
+      const counts = new Map<string, number>()
+      for (const r of rows) {
+        const key = r.billingCycle || 'MONTHLY'
+        counts.set(key, (counts.get(key) ?? 0) + Math.max(r.activeSubscriptions, 0))
+      }
+      const totalSubs = Array.from(counts.values()).reduce((s, v) => s + v, 0)
+      const usePlanCount = totalSubs === 0
+      if (usePlanCount) {
+        counts.clear()
+        for (const r of rows) {
+          const key = r.billingCycle || 'MONTHLY'
+          counts.set(key, (counts.get(key) ?? 0) + 1)
+        }
+      }
+      const slices: DonutSlice[] = Array.from(counts.entries())
+        .sort((a, b) => b[1] - a[1])
+        .map(([cycle, value], idx) => ({
+          key: cycle,
+          label: getBillingCycleLabel(cycle, tc),
+          value,
+          color: CHART_PALETTE[idx % CHART_PALETTE.length],
+        }))
+      return {
+        centerLabel: usePlanCount ? t('centerPlans') : t('centerSubs'),
+        centerValue: (usePlanCount ? rows.length : totalSubs).toLocaleString(),
+        slices,
+      }
+    }
+    const mtCounts = new Map<string, number>()
+    for (const r of rows) {
+      const key = r.memberType || 'INDIVIDUAL'
+      mtCounts.set(key, (mtCounts.get(key) ?? 0) + Math.max(r.activeSubscriptions, 0))
+    }
+    const totalSubs = Array.from(mtCounts.values()).reduce((s, v) => s + v, 0)
+    const usePlanCount = totalSubs === 0
+    if (usePlanCount) {
+      mtCounts.clear()
+      for (const r of rows) {
+        const key = r.memberType || 'INDIVIDUAL'
+        mtCounts.set(key, (mtCounts.get(key) ?? 0) + 1)
+      }
+    }
+    const labelMap = new Map(getMemberTypeOptions(tc).map((opt) => [opt.value, opt.label]))
+    const slices: DonutSlice[] = Array.from(mtCounts.entries())
+      .sort((a, b) => b[1] - a[1])
+      .map(([mt, value], idx) => ({
+        key: mt,
+        label: labelMap.get(mt) ?? mt,
+        value,
+        color: CHART_PALETTE[idx % CHART_PALETTE.length],
+      }))
+    return {
+      centerLabel: usePlanCount ? t('centerPlans') : t('centerSubs'),
+      centerValue: (usePlanCount ? rows.length : totalSubs).toLocaleString(),
+      slices,
+    }
+  }, [breakdownDim, consumed, data?.planDistribution, granted, t, tc])
+
   return (
-    <div className="bodu-page">
+    <div className="bodu-report-page">
       <div className="bodu-kpi-grid">
         <div className="bodu-kpi-card" data-testid="kpi-active-paid">
           <div className="bodu-kpi-label">
@@ -273,6 +493,122 @@ export function OverviewPage() {
         </div>
       </div>
 
+      <Row gutter={[12, 12]} style={{ flex: '0 0 auto' }}>
+        <Col xs={24} lg={13}>
+          <Card
+            size="small"
+            style={{ height: '100%' }}
+            title={t('chartRankTitle')}
+            loading={isLoading && !data}
+            extra={
+              <Segmented<'plan' | 'scheme'>
+                size="small"
+                value={rankDim}
+                onChange={setRankDim}
+                options={[
+                  { value: 'plan', label: t('dimByPlan') },
+                  { value: 'scheme', label: t('dimByScheme') },
+                ]}
+              />
+            }
+          >
+            {rankDim === 'plan' ? (
+              topPlans.length === 0 ? (
+                <div style={{ height: 176, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={tc('emptyData')} />
+                </div>
+              ) : (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 9 }}>
+                  {topPlans.map((plan, idx) => (
+                    <div key={`${plan.appCode ?? 'default'}:${plan.planCode}`}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 2 }}>
+                        <Space size={6} style={{ minWidth: 0 }}>
+                          <Typography.Text strong ellipsis>
+                            {isEn ? plan.nameEn : plan.nameZh}
+                          </Typography.Text>
+                          <Typography.Text code style={{ fontSize: 11 }}>
+                            {plan.planCode}
+                          </Typography.Text>
+                        </Space>
+                        <Typography.Text strong>
+                          {plan.activeSubscriptions.toLocaleString()}
+                        </Typography.Text>
+                      </div>
+                      <Progress
+                        percent={Math.round((plan.activeSubscriptions * 100) / maxPlanSubs)}
+                        size="small"
+                        showInfo={false}
+                        strokeColor={CHART_PALETTE[idx % CHART_PALETTE.length]}
+                        style={{ margin: 0 }}
+                      />
+                    </div>
+                  ))}
+                </div>
+              )
+            ) : schemes.length === 0 ? (
+              <div style={{ height: 176, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={tc('emptyData')} />
+              </div>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 9 }}>
+                {schemes.slice(0, 6).map((scheme, idx) => {
+                  const total = scheme.planCount + scheme.entitlementCount
+                  return (
+                    <div key={scheme.appCode}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 2 }}>
+                        <Typography.Text strong ellipsis>
+                          {isEn ? scheme.nameEn : scheme.nameZh}
+                        </Typography.Text>
+                        <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+                          {`${scheme.planCount} ${t('plansUnit')} · ${scheme.entitlementCount} ${t('entitlementsUnit')}`}
+                        </Typography.Text>
+                      </div>
+                      <Progress
+                        percent={Math.round((total * 100) / maxSchemePlans)}
+                        size="small"
+                        showInfo={false}
+                        strokeColor={CHART_PALETTE[(idx + 1) % CHART_PALETTE.length]}
+                        style={{ margin: 0 }}
+                      />
+                    </div>
+                  )
+                })}
+              </div>
+            )}
+          </Card>
+        </Col>
+
+        <Col xs={24} lg={11}>
+          <Card
+            size="small"
+            style={{ height: '100%' }}
+            title={t('chartBreakdownTitle')}
+            loading={isLoading && !data}
+            extra={
+              <Segmented<'memberType' | 'billingCycle' | 'credits'>
+                size="small"
+                value={breakdownDim}
+                onChange={setBreakdownDim}
+                options={[
+                  { value: 'memberType', label: t('dimMemberType') },
+                  { value: 'billingCycle', label: t('dimBillingCycle') },
+                  { value: 'credits', label: t('dimCredits') },
+                ]}
+              />
+            }
+          >
+            <SvgDonutBreakdown
+              ariaLabel={t('chartBreakdownTitle')}
+              centerLabel={breakdownConfig.centerLabel}
+              centerValue={breakdownConfig.centerValue}
+              slices={breakdownConfig.slices}
+              emptyLabel={tc('emptyData')}
+            />
+          </Card>
+        </Col>
+      </Row>
+
+      <div style={{ flex: '1 1 380px', minHeight: 360, display: 'flex', flexDirection: 'column' }}>
       <WorkspaceList
         ariaLabel={tc('navOverview')}
         preserveTableOnEmpty
@@ -381,6 +717,7 @@ export function OverviewPage() {
           />
         }
       />
+      </div>
     </div>
   )
 }

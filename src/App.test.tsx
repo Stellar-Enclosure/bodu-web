@@ -521,9 +521,10 @@ describe('Bodu Unified Membership Hub Workbench App', () => {
 
     await waitFor(() => {
       expect(screen.getByText('生效付费订阅')).toBeInTheDocument()
-      expect(screen.getByText('免费基础版')).toBeInTheDocument()
+      expect(screen.getAllByText('免费基础版').length).toBeGreaterThan(0)
     })
-    expect(screen.getByText('开发者成长版')).toBeInTheDocument()
+    expect(screen.getAllByText('开发者成长版').length).toBeGreaterThan(0)
+    expect(screen.getByRole('img', { name: '会员结构与配额占比' })).toBeInTheDocument()
 
     const zhOverviewCall = recordedCalls.find(
       (c) =>
@@ -539,9 +540,10 @@ describe('Bodu Unified Membership Hub Workbench App', () => {
 
     await waitFor(() => {
       expect(screen.getByText('Active Paid Subscriptions')).toBeInTheDocument()
-      expect(screen.getByText('Free Starter')).toBeInTheDocument()
+      expect(screen.getAllByText('Free Starter').length).toBeGreaterThan(0)
     })
-    expect(screen.getByText('Developer Growth')).toBeInTheDocument()
+    expect(screen.getAllByText('Developer Growth').length).toBeGreaterThan(0)
+    expect(screen.getByRole('img', { name: 'Membership & Quota Breakdown' })).toBeInTheDocument()
 
     const enOverviewCall = recordedCalls.find(
       (c) =>
