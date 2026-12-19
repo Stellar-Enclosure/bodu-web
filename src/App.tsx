@@ -1,4 +1,5 @@
 import {
+  DashboardLoading,
   EmbeddedWorkbench,
   useEmbeddedWorkbench,
   useT,
@@ -24,6 +25,7 @@ import {
   createMemoryRouter,
   Navigate,
   RouterProvider,
+  useLocation,
   useNavigate,
   useParams,
 } from 'react-router-dom'
@@ -97,33 +99,94 @@ function OidcCallbackPage() {
     )
   }
   return (
-    <div style={{ display: 'flex', justifyContent: 'center', paddingTop: 120 }}>
-      <Spin />
+    <div
+      role="status"
+      aria-live="polite"
+      style={{
+        flex: '1 1 0%',
+        width: '100%',
+        height: '100%',
+        minHeight: 320,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: 24,
+        boxSizing: 'border-box',
+      }}
+    >
+      <Spin size="large" description={isEn ? 'Completing sign-in...' : '正在完成身份认证...'} />
     </div>
   )
 }
 
 function OidcPopupPage() {
   const { registrationId = '' } = useParams()
+  const { isEn } = useBoduLocale()
   useEffect(() => {
     relayPopupCallback(registrationId)
   }, [registrationId])
   return (
-    <div style={{ display: 'flex', justifyContent: 'center', paddingTop: 80 }}>
-      <Spin />
+    <div
+      role="status"
+      aria-live="polite"
+      style={{
+        flex: '1 1 0%',
+        width: '100%',
+        height: '100%',
+        minHeight: 240,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: 24,
+        boxSizing: 'border-box',
+      }}
+    >
+      <Spin size="large" description={isEn ? 'Syncing authentication state...' : '正在同步认证状态...'} />
     </div>
   )
+}
+
+function isDashboardPath(pathname: string): boolean {
+  const normalized = pathname.replace(/\/+$/, '') || '/'
+  return normalized === '/' || normalized === '/workbench' || normalized === '/dashboard' || normalized === '/overview'
 }
 
 function RequireBoduAuth({ children }: { children: ReactNode }) {
   const { loading, authorized, error, login } = useAuth()
   const tc = useT('common')
+  const { pathname } = useLocation()
   if (loading) {
+    const description = tc('authLoading')
+    if (isDashboardPath(pathname)) {
+      return (
+        <div style={{ width: '100%', height: '100%', padding: 12, boxSizing: 'border-box', overflowY: 'auto' }}>
+          <DashboardLoading
+            loading
+            description={description}
+            kpiCount={4}
+            chartColumns={[13, 11]}
+            tableColumns={[24]}
+          />
+        </div>
+      )
+    }
     return (
       <div
-        style={{ display: 'flex', justifyContent: 'center', paddingTop: 120 }}
+        role="status"
+        aria-live="polite"
+        style={{
+          flex: '1 1 0%',
+          width: '100%',
+          height: '100%',
+          minHeight: 320,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          padding: 24,
+          boxSizing: 'border-box',
+        }}
       >
-        <Spin description={tc('authLoading')} />
+        <Spin size="large" description={description} />
       </div>
     )
   }
