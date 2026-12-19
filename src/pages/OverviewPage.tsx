@@ -5,6 +5,7 @@ import {
   WalletOutlined,
 } from '@ant-design/icons'
 import {
+  DashboardLoading,
   WorkspaceEllipsisText,
   WorkspaceList,
   WorkspaceTable,
@@ -441,6 +442,14 @@ export function OverviewPage() {
 
   return (
     <div className="bodu-report-page">
+      <DashboardLoading
+        loading={isLoading && !data}
+        refreshing={isFetching && Boolean(data)}
+        kpiCount={4}
+        chartColumns={[13, 11]}
+        tableColumns={[24]}
+      >
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 12, width: '100%' }}>
       <div className="bodu-kpi-grid">
         <div className="bodu-kpi-card" data-testid="kpi-active-paid">
           <div className="bodu-kpi-label">
@@ -499,7 +508,6 @@ export function OverviewPage() {
             size="small"
             style={{ height: '100%' }}
             title={t('chartRankTitle')}
-            loading={isLoading && !data}
             extra={
               <Segmented<'plan' | 'scheme'>
                 size="small"
@@ -583,7 +591,6 @@ export function OverviewPage() {
             size="small"
             style={{ height: '100%' }}
             title={t('chartBreakdownTitle')}
-            loading={isLoading && !data}
             extra={
               <Segmented<'memberType' | 'billingCycle' | 'credits'>
                 size="small"
@@ -608,7 +615,7 @@ export function OverviewPage() {
         </Col>
       </Row>
 
-      <div style={{ flex: '1 1 380px', minHeight: 360, display: 'flex', flexDirection: 'column' }}>
+      <div style={{ minHeight: 380, display: 'flex', flexDirection: 'column' }}>
       <WorkspaceList
         ariaLabel={tc('navOverview')}
         preserveTableOnEmpty
@@ -700,7 +707,7 @@ export function OverviewPage() {
           },
         }}
         pageState={{
-          loading: isLoading && !data,
+          loading: false,
           error: error ?? null,
           empty: false,
           onRetry: () => void refetch(),
@@ -709,7 +716,7 @@ export function OverviewPage() {
           <WorkspaceTable<PlanDistributionItem>
             rowKey={(row) => `${row.appCode ?? 'smart-reader'}:${row.planCode}`}
             scrollCacheKey="bodu-overview-distribution"
-            loading={isLoading}
+            loading={false}
             columns={columns}
             dataSource={pagedDistribution}
             rowNumberOffset={(pageNo - 1) * pageSize}
@@ -718,6 +725,8 @@ export function OverviewPage() {
         }
       />
       </div>
+      </div>
+      </DashboardLoading>
     </div>
   )
 }
