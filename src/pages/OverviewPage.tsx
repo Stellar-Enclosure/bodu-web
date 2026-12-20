@@ -5,6 +5,8 @@ import {
   WalletOutlined,
 } from '@ant-design/icons'
 import {
+  DEFAULT_WORKSPACE_PAGE_SIZE,
+  DEFAULT_WORKSPACE_PAGE_SIZE_OPTIONS,
   DashboardLoading,
   WorkspaceEllipsisText,
   WorkspaceList,
@@ -168,7 +170,7 @@ export function OverviewPage() {
   const [memberType, setMemberType] = useState<string>('')
   const [billingCycle, setBillingCycle] = useState<string>('')
   const [pageNo, setPageNo] = useState<number>(1)
-  const [pageSize, setPageSize] = useState<number>(20)
+  const [pageSize, setPageSize] = useState<number>(DEFAULT_WORKSPACE_PAGE_SIZE)
 
   const schemesQuery = useQuery({
     queryKey: ['bodu', 'schemes', locale],
@@ -641,57 +643,81 @@ export function OverviewPage() {
             setBillingCycle('')
             setPageNo(1)
           },
-          items: [
-            <Select
-              key="appCode"
-              allowClear
-              style={{ width: '100%' }}
-              placeholder={tc('allSchemes')}
-              value={selectedAppCode || undefined}
-              options={schemeOptions}
-              onChange={(val) => {
-                setSelectedAppCode(val ?? '')
-                setPageNo(1)
-              }}
-            />,
-            <Input
-              key="keyword"
-              allowClear
-              placeholder={t('filterKeyword')}
-              value={keywordDraft}
-              onChange={(e) => {
-                const val = e.target.value
-                setKeywordDraft(val)
-                if (!val) {
-                  setKeyword('')
-                  setPageNo(1)
-                }
-              }}
-            />,
-            <Select
-              key="memberType"
-              allowClear
-              style={{ width: '100%' }}
-              placeholder={t('colMemberType')}
-              value={memberType || undefined}
-              options={getMemberTypeOptions(tc)}
-              onChange={(val) => {
-                setMemberType(val ?? '')
-                setPageNo(1)
-              }}
-            />,
-            <Select
-              key="billingCycle"
-              allowClear
-              style={{ width: '100%' }}
-              placeholder={t('colBillingCycle')}
-              value={billingCycle || undefined}
-              options={getBillingCycleOptions(tc)}
-              onChange={(val) => {
-                setBillingCycle(val ?? '')
-                setPageNo(1)
-              }}
-            />,
+          fields: [
+            {
+              key: 'appCode',
+              label: t('colScheme'),
+              control: (
+                <Select
+                  allowClear
+                  style={{ width: '100%' }}
+                  placeholder={isEn ? 'Select' : '请选择'}
+                  aria-label={t('colScheme')}
+                  value={selectedAppCode || undefined}
+                  options={schemeOptions}
+                  onChange={(val) => {
+                    setSelectedAppCode(val ?? '')
+                    setPageNo(1)
+                  }}
+                />
+              ),
+            },
+            {
+              key: 'keyword',
+              label: isEn ? 'Keyword' : '关键词',
+              control: (
+                <Input
+                  allowClear
+                  placeholder={t('filterKeyword')}
+                  aria-label={isEn ? 'Keyword' : '关键词'}
+                  value={keywordDraft}
+                  onChange={(e) => {
+                    const val = e.target.value
+                    setKeywordDraft(val)
+                    if (!val) {
+                      setKeyword('')
+                      setPageNo(1)
+                    }
+                  }}
+                />
+              ),
+            },
+            {
+              key: 'memberType',
+              label: t('colMemberType'),
+              control: (
+                <Select
+                  allowClear
+                  style={{ width: '100%' }}
+                  placeholder={isEn ? 'Select' : '请选择'}
+                  aria-label={t('colMemberType')}
+                  value={memberType || undefined}
+                  options={getMemberTypeOptions(tc)}
+                  onChange={(val) => {
+                    setMemberType(val ?? '')
+                    setPageNo(1)
+                  }}
+                />
+              ),
+            },
+            {
+              key: 'billingCycle',
+              label: t('colBillingCycle'),
+              control: (
+                <Select
+                  allowClear
+                  style={{ width: '100%' }}
+                  placeholder={isEn ? 'Select' : '请选择'}
+                  aria-label={t('colBillingCycle')}
+                  value={billingCycle || undefined}
+                  options={getBillingCycleOptions(tc)}
+                  onChange={(val) => {
+                    setBillingCycle(val ?? '')
+                    setPageNo(1)
+                  }}
+                />
+              ),
+            },
           ],
         }}
         pagination={{
@@ -700,6 +726,7 @@ export function OverviewPage() {
           pageSize,
           total: filteredDistribution.length,
           showSizeChanger: true,
+          pageSizeOptions: DEFAULT_WORKSPACE_PAGE_SIZE_OPTIONS,
           showQuickJumper: true,
           onChange: (nextPage, nextSize) => {
             setPageNo(nextSize !== pageSize ? 1 : nextPage)

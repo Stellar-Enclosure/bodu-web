@@ -1,3 +1,4 @@
+import { DEFAULT_WORKSPACE_PAGE_SIZE } from '@stellar-enclosure/stellar-enclosure-web-shared'
 import { buildAuthHeaders } from '../auth/boduAuth'
 import { readActiveLocale } from '../i18n/locale'
 import { readBoduApiPrefix } from '../runtimeConfig'
@@ -504,7 +505,7 @@ export function fetchBoduSubscriptions(
       status: filters.status,
       sourceType: filters.sourceType,
       pageNo: filters.pageNo ?? 1,
-      pageSize: filters.pageSize ?? 20,
+      pageSize: filters.pageSize ?? DEFAULT_WORKSPACE_PAGE_SIZE,
     },
     signal,
   })
@@ -535,7 +536,7 @@ export function fetchBoduQuotaWallets(
       appCode: filters.appCode,
       quotaCode: filters.quotaCode,
       pageNo: filters.pageNo ?? 1,
-      pageSize: filters.pageSize ?? 20,
+      pageSize: filters.pageSize ?? DEFAULT_WORKSPACE_PAGE_SIZE,
     },
     signal,
   })
@@ -568,7 +569,7 @@ export function fetchBoduQuotaLedger(
       txType: filters.txType,
       sourceType: filters.sourceType,
       pageNo: filters.pageNo ?? 1,
-      pageSize: filters.pageSize ?? 20,
+      pageSize: filters.pageSize ?? DEFAULT_WORKSPACE_PAGE_SIZE,
     },
     signal,
   })

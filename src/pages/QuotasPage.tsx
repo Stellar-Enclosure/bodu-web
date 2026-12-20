@@ -1,5 +1,7 @@
 import { PlusCircleOutlined } from '@ant-design/icons'
 import {
+  DEFAULT_WORKSPACE_PAGE_SIZE,
+  DEFAULT_WORKSPACE_PAGE_SIZE_OPTIONS,
   WorkspaceActionBar,
   WorkspaceEllipsisText,
   WorkspaceList,
@@ -68,9 +70,9 @@ export function QuotasPage() {
   const [sourceTypeFilter, setSourceTypeFilter] = useState<string>('')
 
   const [walletPage, setWalletPage] = useState(1)
-  const [walletPageSize, setWalletPageSize] = useState(20)
+  const [walletPageSize, setWalletPageSize] = useState(DEFAULT_WORKSPACE_PAGE_SIZE)
   const [ledgerPage, setLedgerPage] = useState(1)
-  const [ledgerPageSize, setLedgerPageSize] = useState(20)
+  const [ledgerPageSize, setLedgerPageSize] = useState(DEFAULT_WORKSPACE_PAGE_SIZE)
 
   const [creditModalOpen, setCreditModalOpen] = useState(false)
   const [creditForm] = Form.useForm<CreditFormValues>()
@@ -536,84 +538,114 @@ export function QuotasPage() {
           resetLabel: tc('reset'),
           onSearch: handleSearch,
           onReset: handleReset,
-          items: [
-            <Input
-              key="customerId"
-              allowClear
-              placeholder={t('filterCustomerId')}
-              data-testid="quota-filter-customer"
-              value={customerInput}
-              onChange={(e) => {
-                const v = e.target.value
-                setCustomerInput(v)
-                if (!v) {
-                  setCustomerIdFilter(undefined)
-                  setWalletPage(1)
-                  setLedgerPage(1)
-                }
-              }}
-            />,
-            <Select
-              key="appCode"
-              allowClear
-              style={{ width: '100%' }}
-              placeholder={tc('allSchemes')}
-              value={appCodeFilter || undefined}
-              options={schemeOptions}
-              onChange={(val) => {
-                setAppCodeFilter(val ?? '')
-                setWalletPage(1)
-                setLedgerPage(1)
-              }}
-            />,
-            <Input
-              key="quotaCode"
-              allowClear
-              placeholder={t('filterQuotaCode')}
-              value={quotaInput}
-              onChange={(e) => {
-                const v = e.target.value
-                setQuotaInput(v)
-                if (!v) {
-                  setQuotaCodeFilter('')
-                  setWalletPage(1)
-                  setLedgerPage(1)
-                }
-              }}
-            />,
+          fields: [
+            {
+              key: 'customerId',
+              label: t('colCustomerId'),
+              control: (
+                <Input
+                  allowClear
+                  placeholder={isEn ? 'Enter' : '请输入'}
+                  aria-label={t('colCustomerId')}
+                  data-testid="quota-filter-customer"
+                  value={customerInput}
+                  onChange={(e) => {
+                    const v = e.target.value
+                    setCustomerInput(v)
+                    if (!v) {
+                      setCustomerIdFilter(undefined)
+                      setWalletPage(1)
+                      setLedgerPage(1)
+                    }
+                  }}
+                />
+              ),
+            },
+            {
+              key: 'appCode',
+              label: t('colAppCode'),
+              control: (
+                <Select
+                  allowClear
+                  style={{ width: '100%' }}
+                  placeholder={isEn ? 'Select' : '请选择'}
+                  aria-label={t('colAppCode')}
+                  value={appCodeFilter || undefined}
+                  options={schemeOptions}
+                  onChange={(val) => {
+                    setAppCodeFilter(val ?? '')
+                    setWalletPage(1)
+                    setLedgerPage(1)
+                  }}
+                />
+              ),
+            },
+            {
+              key: 'quotaCode',
+              label: t('colQuotaCode'),
+              control: (
+                <Input
+                  allowClear
+                  placeholder={isEn ? 'Enter' : '请输入'}
+                  aria-label={t('colQuotaCode')}
+                  value={quotaInput}
+                  onChange={(e) => {
+                    const v = e.target.value
+                    setQuotaInput(v)
+                    if (!v) {
+                      setQuotaCodeFilter('')
+                      setWalletPage(1)
+                      setLedgerPage(1)
+                    }
+                  }}
+                />
+              ),
+            },
             ...(activeTab === 'ledger'
               ? [
-                  <Select
-                    key="txType"
-                    allowClear
-                    style={{ width: '100%' }}
-                    placeholder={t('filterTxType')}
-                    value={txTypeFilter || undefined}
-                    options={[
-                      { value: 'GRANT_PERIODIC', label: t('txGrantPeriodic') },
-                      { value: 'GRANT_PERMANENT', label: t('txGrantPermanent') },
-                      { value: 'CONSUME', label: t('txConsume') },
-                      { value: 'REFUND', label: t('txRefund') },
-                    ]}
-                    onChange={(val) => {
-                      setTxTypeFilter(val ?? '')
-                      setLedgerPage(1)
-                    }}
-                  />,
-                  <Input
-                    key="sourceType"
-                    allowClear
-                    placeholder={t('filterSourceType')}
-                    value={sourceInput}
-                    onChange={(e) => {
-                      const v = e.target.value
-                      setSourceInput(v)
-                      if (!v) {
-                        setSourceTypeFilter('')
-                        setLedgerPage(1)
-                      }
-                    }}
-                  />,
+                  {
+                    key: 'txType',
+                    label: t('colTxType'),
+                    control: (
+                      <Select
+                        allowClear
+                        style={{ width: '100%' }}
+                        placeholder={isEn ? 'Select' : '请选择'}
+                        aria-label={t('colTxType')}
+                        value={txTypeFilter || undefined}
+                        options={[
+                          { value: 'GRANT_PERIODIC', label: t('txGrantPeriodic') },
+                          { value: 'GRANT_PERMANENT', label: t('txGrantPermanent') },
+                          { value: 'CONSUME', label: t('txConsume') },
+                          { value: 'REFUND', label: t('txRefund') },
+                        ]}
+                        onChange={(val) => {
+                          setTxTypeFilter(val ?? '')
+                          setLedgerPage(1)
+                        }}
+                      />
+                    ),
+                  },
+                  {
+                    key: 'sourceType',
+                    label: t('filterSourceType'),
+                    control: (
+                      <Input
+                        allowClear
+                        placeholder={isEn ? 'Enter' : '请输入'}
+                        aria-label={t('filterSourceType')}
+                        value={sourceInput}
+                        onChange={(e) => {
+                          const v = e.target.value
+                          setSourceInput(v)
+                          if (!v) {
+                            setSourceTypeFilter('')
+                            setLedgerPage(1)
+                          }
+                        }}
+                      />
+                    ),
+                  },
                 ]
               : []),
           ],
@@ -650,6 +682,7 @@ export function QuotasPage() {
                 pageSize: walletPageSize,
                 total: walletsQuery.data?.total ?? 0,
                 showSizeChanger: true,
+                pageSizeOptions: DEFAULT_WORKSPACE_PAGE_SIZE_OPTIONS,
                 showQuickJumper: true,
                 onChange: (nextPage, nextSize) => {
                   setWalletPage(nextSize !== walletPageSize ? 1 : nextPage)
@@ -662,6 +695,7 @@ export function QuotasPage() {
                 pageSize: ledgerPageSize,
                 total: ledgerQuery.data?.total ?? 0,
                 showSizeChanger: true,
+                pageSizeOptions: DEFAULT_WORKSPACE_PAGE_SIZE_OPTIONS,
                 showQuickJumper: true,
                 onChange: (nextPage, nextSize) => {
                   setLedgerPage(nextSize !== ledgerPageSize ? 1 : nextPage)

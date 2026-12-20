@@ -390,7 +390,7 @@ function createFetchMock(recorded: RecordedCall[]) {
         ],
         total: 1,
         pageNo: 1,
-        pageSize: 20,
+        pageSize: 50,
       })
     }
 
@@ -433,7 +433,7 @@ function createFetchMock(recorded: RecordedCall[]) {
         ],
         total: 1,
         pageNo: 1,
-        pageSize: 20,
+        pageSize: 50,
       })
     }
 
@@ -457,7 +457,7 @@ function createFetchMock(recorded: RecordedCall[]) {
         ],
         total: 1,
         pageNo: 1,
-        pageSize: 20,
+        pageSize: 50,
       })
     }
 

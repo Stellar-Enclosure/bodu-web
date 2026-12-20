@@ -9,6 +9,8 @@ import {
   UndoOutlined,
 } from '@ant-design/icons'
 import {
+  DEFAULT_WORKSPACE_PAGE_SIZE,
+  DEFAULT_WORKSPACE_PAGE_SIZE_OPTIONS,
   WorkspaceActionBar,
   WorkspaceEllipsisText,
   WorkspaceList,
@@ -202,7 +204,7 @@ export function PlansPage() {
   })
   const [planFilters, setPlanFilters] = useState(planDraftFilters)
   const [planPageNo, setPlanPageNo] = useState(1)
-  const [planPageSize, setPlanPageSize] = useState(20)
+  const [planPageSize, setPlanPageSize] = useState(DEFAULT_WORKSPACE_PAGE_SIZE)
 
   // Matrix filters & inline drafts
   const [matrixSchemeOverride, setMatrixSchemeOverride] = useState<string>('')
@@ -223,7 +225,7 @@ export function PlansPage() {
   })
   const [entFilters, setEntFilters] = useState(entDraftFilters)
   const [entPageNo, setEntPageNo] = useState(1)
-  const [entPageSize, setEntPageSize] = useState(20)
+  const [entPageSize, setEntPageSize] = useState(DEFAULT_WORKSPACE_PAGE_SIZE)
 
   // Modals
   const [schemeModalOpen, setSchemeModalOpen] = useState(false)
@@ -1696,84 +1698,114 @@ export function PlansPage() {
                   setPlanFilters(empty)
                   setPlanPageNo(1)
                 },
-                items: [
-                  <Input
-                    key="keyword"
-                    allowClear
-                    placeholder={t('filterKeyword')}
-                    value={planDraftFilters.keyword}
-                    onChange={(e) => {
-                      const val = e.target.value
-                      setPlanDraftFilters((prev) => ({ ...prev, keyword: val }))
-                      if (!val) {
-                        setPlanFilters((prev) => ({ ...prev, keyword: '' }))
-                        setPlanPageNo(1)
-                      }
-                    }}
-                  />,
+                fields: [
+                  {
+                    key: 'keyword',
+                    label: isEn ? 'Keyword' : '关键词',
+                    control: (
+                      <Input
+                        allowClear
+                        placeholder={t('filterKeyword')}
+                        aria-label={isEn ? 'Keyword' : '关键词'}
+                        value={planDraftFilters.keyword}
+                        onChange={(e) => {
+                          const val = e.target.value
+                          setPlanDraftFilters((prev) => ({ ...prev, keyword: val }))
+                          if (!val) {
+                            setPlanFilters((prev) => ({ ...prev, keyword: '' }))
+                            setPlanPageNo(1)
+                          }
+                        }}
+                      />
+                    ),
+                  },
                   ...(selectedScheme === 'ALL'
                     ? [
-                        <Select
-                          key="appCode"
-                          allowClear
-                          style={{ width: '100%' }}
-                          placeholder={tc('allSchemes')}
-                          value={planDraftFilters.appCode || undefined}
-                          options={schemeOptions}
-                          onChange={(val) => {
-                            const next = val ?? ''
-                            setPlanDraftFilters((prev) => ({ ...prev, appCode: next }))
-                            setPlanFilters((prev) => ({ ...prev, appCode: next }))
-                            setPlanPageNo(1)
-                          }}
-                        />,
+                        {
+                          key: 'appCode',
+                          label: t('colScheme'),
+                          control: (
+                            <Select
+                              allowClear
+                              style={{ width: '100%' }}
+                              placeholder={isEn ? 'Select' : '请选择'}
+                              aria-label={t('colScheme')}
+                              value={planDraftFilters.appCode || undefined}
+                              options={schemeOptions}
+                              onChange={(val) => {
+                                const next = val ?? ''
+                                setPlanDraftFilters((prev) => ({ ...prev, appCode: next }))
+                                setPlanFilters((prev) => ({ ...prev, appCode: next }))
+                                setPlanPageNo(1)
+                              }}
+                            />
+                          ),
+                        },
                       ]
                     : []),
-                  <Select
-                    key="memberType"
-                    allowClear
-                    style={{ width: '100%' }}
-                    placeholder={t('filterMemberType')}
-                    value={planDraftFilters.memberType || undefined}
-                    options={getMemberTypeOptions(tc)}
-                    onChange={(val) => {
-                      const next = val ?? ''
-                      setPlanDraftFilters((prev) => ({ ...prev, memberType: next }))
-                      setPlanFilters((prev) => ({ ...prev, memberType: next }))
-                      setPlanPageNo(1)
-                    }}
-                  />,
-                  <Select
-                    key="billingCycle"
-                    allowClear
-                    style={{ width: '100%' }}
-                    placeholder={t('filterBillingCycle')}
-                    value={planDraftFilters.billingCycle || undefined}
-                    options={getBillingCycleOptions(tc)}
-                    onChange={(val) => {
-                      const next = val ?? ''
-                      setPlanDraftFilters((prev) => ({ ...prev, billingCycle: next }))
-                      setPlanFilters((prev) => ({ ...prev, billingCycle: next }))
-                      setPlanPageNo(1)
-                    }}
-                  />,
-                  <Select
-                    key="status"
-                    allowClear
-                    style={{ width: '100%' }}
-                    placeholder={t('filterStatus')}
-                    value={planDraftFilters.status || undefined}
-                    options={[
-                      { value: 'ACTIVE', label: tc('statusActive') },
-                      { value: 'INACTIVE', label: tc('statusInactive') },
-                    ]}
-                    onChange={(val) => {
-                      const next = val ?? ''
-                      setPlanDraftFilters((prev) => ({ ...prev, status: next }))
-                      setPlanFilters((prev) => ({ ...prev, status: next }))
-                      setPlanPageNo(1)
-                    }}
-                  />,
+                  {
+                    key: 'memberType',
+                    label: t('colMemberType'),
+                    control: (
+                      <Select
+                        allowClear
+                        style={{ width: '100%' }}
+                        placeholder={isEn ? 'Select' : '请选择'}
+                        aria-label={t('colMemberType')}
+                        value={planDraftFilters.memberType || undefined}
+                        options={getMemberTypeOptions(tc)}
+                        onChange={(val) => {
+                          const next = val ?? ''
+                          setPlanDraftFilters((prev) => ({ ...prev, memberType: next }))
+                          setPlanFilters((prev) => ({ ...prev, memberType: next }))
+                          setPlanPageNo(1)
+                        }}
+                      />
+                    ),
+                  },
+                  {
+                    key: 'billingCycle',
+                    label: t('colCycle'),
+                    control: (
+                      <Select
+                        allowClear
+                        style={{ width: '100%' }}
+                        placeholder={isEn ? 'Select' : '请选择'}
+                        aria-label={t('colCycle')}
+                        value={planDraftFilters.billingCycle || undefined}
+                        options={getBillingCycleOptions(tc)}
+                        onChange={(val) => {
+                          const next = val ?? ''
+                          setPlanDraftFilters((prev) => ({ ...prev, billingCycle: next }))
+                          setPlanFilters((prev) => ({ ...prev, billingCycle: next }))
+                          setPlanPageNo(1)
+                        }}
+                      />
+                    ),
+                  },
+                  {
+                    key: 'status',
+                    label: t('colStatus'),
+                    control: (
+                      <Select
+                        allowClear
+                        style={{ width: '100%' }}
+                        placeholder={isEn ? 'Select' : '请选择'}
+                        aria-label={t('colStatus')}
+                        value={planDraftFilters.status || undefined}
+                        options={[
+                          { value: 'ACTIVE', label: tc('statusActive') },
+                          { value: 'INACTIVE', label: tc('statusInactive') },
+                        ]}
+                        onChange={(val) => {
+                          const next = val ?? ''
+                          setPlanDraftFilters((prev) => ({ ...prev, status: next }))
+                          setPlanFilters((prev) => ({ ...prev, status: next }))
+                          setPlanPageNo(1)
+                        }}
+                      />
+                    ),
+                  },
                 ],
               }}
               actions={
@@ -1799,6 +1831,7 @@ export function PlansPage() {
                 pageSize: planPageSize,
                 total: filteredPlans.length,
                 showSizeChanger: true,
+                pageSizeOptions: DEFAULT_WORKSPACE_PAGE_SIZE_OPTIONS,
                 showQuickJumper: true,
                 onChange: (nextPage, nextSize) => {
                   setPlanPageNo(nextSize !== planPageSize ? 1 : nextPage)
@@ -1839,61 +1872,85 @@ export function PlansPage() {
                 onSearch: () => void refreshAll(),
                 onReset: () =>
                   setMatrixFilters({ keyword: '', category: '', valueType: '' }),
-                items: [
+                fields: [
                   ...(selectedScheme === 'ALL'
                     ? [
-                        <Select
-                          key="matrixScheme"
-                          style={{ width: '100%' }}
-                          value={activeMatrixSchemeCode}
-                          options={schemeOptions}
-                          onChange={(val) => {
-                            setMatrixSchemeOverride(val)
-                            setMatrixDrafts({})
-                          }}
-                        />,
+                        {
+                          key: 'matrixScheme',
+                          label: t('colScheme'),
+                          control: (
+                            <Select
+                              style={{ width: '100%' }}
+                              aria-label={t('colScheme')}
+                              value={activeMatrixSchemeCode}
+                              options={schemeOptions}
+                              onChange={(val) => {
+                                setMatrixSchemeOverride(val)
+                                setMatrixDrafts({})
+                              }}
+                            />
+                          ),
+                        },
                       ]
                     : []),
-                  <Input
-                    key="keyword"
-                    allowClear
-                    placeholder={t('filterEntKeyword')}
-                    value={matrixFilters.keyword}
-                    onChange={(e) =>
-                      setMatrixFilters((prev) => ({
-                        ...prev,
-                        keyword: e.target.value,
-                      }))
-                    }
-                  />,
-                  <Select
-                    key="category"
-                    allowClear
-                    style={{ width: '100%' }}
-                    placeholder={t('filterCategory')}
-                    value={matrixFilters.category || undefined}
-                    options={getCategoryOptions(tc)}
-                    onChange={(val) =>
-                      setMatrixFilters((prev) => ({
-                        ...prev,
-                        category: val ?? '',
-                      }))
-                    }
-                  />,
-                  <Select
-                    key="valueType"
-                    allowClear
-                    style={{ width: '100%' }}
-                    placeholder={t('filterValueType')}
-                    value={matrixFilters.valueType || undefined}
-                    options={getValueTypeOptions(tc)}
-                    onChange={(val) =>
-                      setMatrixFilters((prev) => ({
-                        ...prev,
-                        valueType: val ?? '',
-                      }))
-                    }
-                  />,
+                  {
+                    key: 'keyword',
+                    label: isEn ? 'Keyword' : '关键词',
+                    control: (
+                      <Input
+                        allowClear
+                        placeholder={t('filterEntKeyword')}
+                        aria-label={isEn ? 'Keyword' : '关键词'}
+                        value={matrixFilters.keyword}
+                        onChange={(e) =>
+                          setMatrixFilters((prev) => ({
+                            ...prev,
+                            keyword: e.target.value,
+                          }))
+                        }
+                      />
+                    ),
+                  },
+                  {
+                    key: 'category',
+                    label: t('colEntCategory'),
+                    control: (
+                      <Select
+                        allowClear
+                        style={{ width: '100%' }}
+                        placeholder={isEn ? 'Select' : '请选择'}
+                        aria-label={t('colEntCategory')}
+                        value={matrixFilters.category || undefined}
+                        options={getCategoryOptions(tc)}
+                        onChange={(val) =>
+                          setMatrixFilters((prev) => ({
+                            ...prev,
+                            category: val ?? '',
+                          }))
+                        }
+                      />
+                    ),
+                  },
+                  {
+                    key: 'valueType',
+                    label: t('colEntType'),
+                    control: (
+                      <Select
+                        allowClear
+                        style={{ width: '100%' }}
+                        placeholder={isEn ? 'Select' : '请选择'}
+                        aria-label={t('colEntType')}
+                        value={matrixFilters.valueType || undefined}
+                        options={getValueTypeOptions(tc)}
+                        onChange={(val) =>
+                          setMatrixFilters((prev) => ({
+                            ...prev,
+                            valueType: val ?? '',
+                          }))
+                        }
+                      />
+                    ),
+                  },
                 ],
               }}
               actions={
@@ -1997,84 +2054,114 @@ export function PlansPage() {
                   setEntFilters(empty)
                   setEntPageNo(1)
                 },
-                items: [
-                  <Input
-                    key="keyword"
-                    allowClear
-                    placeholder={t('filterEntKeyword')}
-                    value={entDraftFilters.keyword}
-                    onChange={(e) => {
-                      const val = e.target.value
-                      setEntDraftFilters((prev) => ({ ...prev, keyword: val }))
-                      if (!val) {
-                        setEntFilters((prev) => ({ ...prev, keyword: '' }))
-                        setEntPageNo(1)
-                      }
-                    }}
-                  />,
+                fields: [
+                  {
+                    key: 'keyword',
+                    label: isEn ? 'Keyword' : '关键词',
+                    control: (
+                      <Input
+                        allowClear
+                        placeholder={t('filterEntKeyword')}
+                        aria-label={isEn ? 'Keyword' : '关键词'}
+                        value={entDraftFilters.keyword}
+                        onChange={(e) => {
+                          const val = e.target.value
+                          setEntDraftFilters((prev) => ({ ...prev, keyword: val }))
+                          if (!val) {
+                            setEntFilters((prev) => ({ ...prev, keyword: '' }))
+                            setEntPageNo(1)
+                          }
+                        }}
+                      />
+                    ),
+                  },
                   ...(selectedScheme === 'ALL'
                     ? [
-                        <Select
-                          key="appCode"
-                          allowClear
-                          style={{ width: '100%' }}
-                          placeholder={tc('allSchemes')}
-                          value={entDraftFilters.appCode || undefined}
-                          options={schemeOptions}
-                          onChange={(val) => {
-                            const next = val ?? ''
-                            setEntDraftFilters((prev) => ({ ...prev, appCode: next }))
-                            setEntFilters((prev) => ({ ...prev, appCode: next }))
-                            setEntPageNo(1)
-                          }}
-                        />,
+                        {
+                          key: 'appCode',
+                          label: t('colScheme'),
+                          control: (
+                            <Select
+                              allowClear
+                              style={{ width: '100%' }}
+                              placeholder={isEn ? 'Select' : '请选择'}
+                              aria-label={t('colScheme')}
+                              value={entDraftFilters.appCode || undefined}
+                              options={schemeOptions}
+                              onChange={(val) => {
+                                const next = val ?? ''
+                                setEntDraftFilters((prev) => ({ ...prev, appCode: next }))
+                                setEntFilters((prev) => ({ ...prev, appCode: next }))
+                                setEntPageNo(1)
+                              }}
+                            />
+                          ),
+                        },
                       ]
                     : []),
-                  <Select
-                    key="category"
-                    allowClear
-                    style={{ width: '100%' }}
-                    placeholder={t('filterCategory')}
-                    value={entDraftFilters.category || undefined}
-                    options={getCategoryOptions(tc)}
-                    onChange={(val) => {
-                      const next = val ?? ''
-                      setEntDraftFilters((prev) => ({ ...prev, category: next }))
-                      setEntFilters((prev) => ({ ...prev, category: next }))
-                      setEntPageNo(1)
-                    }}
-                  />,
-                  <Select
-                    key="valueType"
-                    allowClear
-                    style={{ width: '100%' }}
-                    placeholder={t('filterValueType')}
-                    value={entDraftFilters.valueType || undefined}
-                    options={getValueTypeOptions(tc)}
-                    onChange={(val) => {
-                      const next = val ?? ''
-                      setEntDraftFilters((prev) => ({ ...prev, valueType: next }))
-                      setEntFilters((prev) => ({ ...prev, valueType: next }))
-                      setEntPageNo(1)
-                    }}
-                  />,
-                  <Select
-                    key="status"
-                    allowClear
-                    style={{ width: '100%' }}
-                    placeholder={t('filterStatus')}
-                    value={entDraftFilters.status || undefined}
-                    options={[
-                      { value: 'ACTIVE', label: tc('statusActive') },
-                      { value: 'INACTIVE', label: tc('statusInactive') },
-                    ]}
-                    onChange={(val) => {
-                      const next = val ?? ''
-                      setEntDraftFilters((prev) => ({ ...prev, status: next }))
-                      setEntFilters((prev) => ({ ...prev, status: next }))
-                      setEntPageNo(1)
-                    }}
-                  />,
+                  {
+                    key: 'category',
+                    label: t('colEntCategory'),
+                    control: (
+                      <Select
+                        allowClear
+                        style={{ width: '100%' }}
+                        placeholder={isEn ? 'Select' : '请选择'}
+                        aria-label={t('colEntCategory')}
+                        value={entDraftFilters.category || undefined}
+                        options={getCategoryOptions(tc)}
+                        onChange={(val) => {
+                          const next = val ?? ''
+                          setEntDraftFilters((prev) => ({ ...prev, category: next }))
+                          setEntFilters((prev) => ({ ...prev, category: next }))
+                          setEntPageNo(1)
+                        }}
+                      />
+                    ),
+                  },
+                  {
+                    key: 'valueType',
+                    label: t('colEntType'),
+                    control: (
+                      <Select
+                        allowClear
+                        style={{ width: '100%' }}
+                        placeholder={isEn ? 'Select' : '请选择'}
+                        aria-label={t('colEntType')}
+                        value={entDraftFilters.valueType || undefined}
+                        options={getValueTypeOptions(tc)}
+                        onChange={(val) => {
+                          const next = val ?? ''
+                          setEntDraftFilters((prev) => ({ ...prev, valueType: next }))
+                          setEntFilters((prev) => ({ ...prev, valueType: next }))
+                          setEntPageNo(1)
+                        }}
+                      />
+                    ),
+                  },
+                  {
+                    key: 'status',
+                    label: t('colStatus'),
+                    control: (
+                      <Select
+                        allowClear
+                        style={{ width: '100%' }}
+                        placeholder={isEn ? 'Select' : '请选择'}
+                        aria-label={t('colStatus')}
+                        value={entDraftFilters.status || undefined}
+                        options={[
+                          { value: 'ACTIVE', label: tc('statusActive') },
+                          { value: 'INACTIVE', label: tc('statusInactive') },
+                        ]}
+                        onChange={(val) => {
+                          const next = val ?? ''
+                          setEntDraftFilters((prev) => ({ ...prev, status: next }))
+                          setEntFilters((prev) => ({ ...prev, status: next }))
+                          setEntPageNo(1)
+                        }}
+                      />
+                    ),
+                  },
                 ],
               }}
               actions={
@@ -2097,6 +2184,7 @@ export function PlansPage() {
                 pageSize: entPageSize,
                 total: filteredEntitlements.length,
                 showSizeChanger: true,
+                pageSizeOptions: DEFAULT_WORKSPACE_PAGE_SIZE_OPTIONS,
                 showQuickJumper: true,
                 onChange: (nextPage, nextSize) => {
                   setEntPageNo(nextSize !== entPageSize ? 1 : nextPage)

@@ -1,5 +1,7 @@
 import { GiftOutlined } from '@ant-design/icons'
 import {
+  DEFAULT_WORKSPACE_PAGE_SIZE,
+  DEFAULT_WORKSPACE_PAGE_SIZE_OPTIONS,
   WorkspaceActionBar,
   WorkspaceEllipsisText,
   WorkspaceList,
@@ -61,7 +63,7 @@ export function SubscriptionsPage() {
   const [sourceInput, setSourceInput] = useState('')
   const [sourceTypeFilter, setSourceTypeFilter] = useState<string>('')
   const [pageNo, setPageNo] = useState(1)
-  const [pageSize, setPageSize] = useState(20)
+  const [pageSize, setPageSize] = useState(DEFAULT_WORKSPACE_PAGE_SIZE)
 
   const [grantModalOpen, setGrantModalOpen] = useState(false)
   const [grantForm] = Form.useForm<GrantFormValues>()
@@ -426,77 +428,107 @@ export function SubscriptionsPage() {
           resetLabel: tc('reset'),
           onSearch: handleSearch,
           onReset: handleReset,
-          items: [
-            <Input
-              key="customerId"
-              allowClear
-              placeholder={t('filterCustomerId')}
-              data-testid="sub-filter-customer"
-              value={customerInput}
-              onChange={(e) => {
-                const v = e.target.value
-                setCustomerInput(v)
-                if (!v) {
-                  setCustomerIdFilter(undefined)
-                  setPageNo(1)
-                }
-              }}
-            />,
-            <Select
-              key="appCode"
-              allowClear
-              style={{ width: '100%' }}
-              placeholder={tc('allSchemes')}
-              value={appCodeFilter || undefined}
-              options={schemeOptions}
-              onChange={(val) => {
-                setAppCodeFilter(val ?? '')
-                setPlanCodeFilter('')
-                setPageNo(1)
-              }}
-            />,
-            <Select
-              key="planCode"
-              allowClear
-              style={{ width: '100%' }}
-              placeholder={t('filterPlanCode')}
-              value={planCodeFilter || undefined}
-              options={filterPlanOptions}
-              onChange={(val) => {
-                setPlanCodeFilter(val ?? '')
-                setPageNo(1)
-              }}
-            />,
-            <Select
-              key="status"
-              allowClear
-              style={{ width: '100%' }}
-              placeholder={t('filterStatus')}
-              value={statusFilter || undefined}
-              options={[
-                { value: 'ACTIVE', label: tc('statusActive') },
-                { value: 'SUPERSEDED', label: tc('statusSuperseded') },
-                { value: 'EXPIRED', label: tc('statusExpired') },
-              ]}
-              onChange={(val) => {
-                setStatusFilter(val ?? '')
-                setPageNo(1)
-              }}
-            />,
-            <Input
-              key="sourceType"
-              allowClear
-              placeholder={t('filterSourceType')}
-              value={sourceInput}
-              onChange={(e) => {
-                const v = e.target.value
-                setSourceInput(v)
-                if (!v) {
-                  setSourceTypeFilter('')
-                  setPageNo(1)
-                }
-              }}
-            />,
+          fields: [
+            {
+              key: 'customerId',
+              label: t('colCustomerId'),
+              control: (
+                <Input
+                  allowClear
+                  placeholder={isEn ? 'Enter' : '请输入'}
+                  aria-label={t('colCustomerId')}
+                  data-testid="sub-filter-customer"
+                  value={customerInput}
+                  onChange={(e) => {
+                    const v = e.target.value
+                    setCustomerInput(v)
+                    if (!v) {
+                      setCustomerIdFilter(undefined)
+                      setPageNo(1)
+                    }
+                  }}
+                />
+              ),
+            },
+            {
+              key: 'appCode',
+              label: t('colAppCode'),
+              control: (
+                <Select
+                  allowClear
+                  style={{ width: '100%' }}
+                  placeholder={isEn ? 'Select' : '请选择'}
+                  aria-label={t('colAppCode')}
+                  value={appCodeFilter || undefined}
+                  options={schemeOptions}
+                  onChange={(val) => {
+                    setAppCodeFilter(val ?? '')
+                    setPlanCodeFilter('')
+                    setPageNo(1)
+                  }}
+                />
+              ),
+            },
+            {
+              key: 'planCode',
+              label: t('colPlan'),
+              control: (
+                <Select
+                  allowClear
+                  style={{ width: '100%' }}
+                  placeholder={isEn ? 'Select' : '请选择'}
+                  aria-label={t('colPlan')}
+                  value={planCodeFilter || undefined}
+                  options={filterPlanOptions}
+                  onChange={(val) => {
+                    setPlanCodeFilter(val ?? '')
+                    setPageNo(1)
+                  }}
+                />
+              ),
+            },
+            {
+              key: 'status',
+              label: t('colStatus'),
+              control: (
+                <Select
+                  allowClear
+                  style={{ width: '100%' }}
+                  placeholder={isEn ? 'Select' : '请选择'}
+                  aria-label={t('colStatus')}
+                  value={statusFilter || undefined}
+                  options={[
+                    { value: 'ACTIVE', label: tc('statusActive') },
+                    { value: 'SUPERSEDED', label: tc('statusSuperseded') },
+                    { value: 'EXPIRED', label: tc('statusExpired') },
+                  ]}
+                  onChange={(val) => {
+                    setStatusFilter(val ?? '')
+                    setPageNo(1)
+                  }}
+                />
+              ),
+            },
+            {
+              key: 'sourceType',
+              label: t('filterSourceType'),
+              control: (
+                <Input
+                  allowClear
+                  placeholder={isEn ? 'Enter' : '请输入'}
+                  aria-label={t('filterSourceType')}
+                  value={sourceInput}
+                  onChange={(e) => {
+                    const v = e.target.value
+                    setSourceInput(v)
+                    if (!v) {
+                      setSourceTypeFilter('')
+                      setPageNo(1)
+                    }
+                  }}
+                />
+              ),
+            },
           ],
         }}
         actions={
@@ -519,6 +551,7 @@ export function SubscriptionsPage() {
           pageSize,
           total: data?.total ?? 0,
           showSizeChanger: true,
+          pageSizeOptions: DEFAULT_WORKSPACE_PAGE_SIZE_OPTIONS,
           showQuickJumper: true,
           onChange: (nextPage, nextSize) => {
             setPageNo(nextSize !== pageSize ? 1 : nextPage)
