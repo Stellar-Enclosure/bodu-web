@@ -1,19 +1,31 @@
 import {
-  AdminThemeProvider,
-  I18nProvider,
+  bridgeOk,
+  resetTianquanSessionForTest,
+  TIANSHU_LOCALE_STORAGE_KEY,
+  writePlatformLocale,
+  type AppCatalogUpdate,
+  type RouteRequest,
+  type StellarTianquanAuthBridge,
+  type TianshuLocaleHost,
+  type WorkbenchHost,
+  type WorkbenchPort,
 } from '@stellar-enclosure/stellar-enclosure-web-shared'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { boduI18n } from '../i18n'
+import { BODU_ACTION_CODES, BODU_PAGE_CODES } from '../permissions/codes'
 import App from './App'
-import { resetCachedAuthStateForTest } from './auth/boduAuth'
-import {
-  applyStoredLocale,
-  ensureBoduI18nInitialized,
-  LOCALE_STORAGE_KEY,
-  resetRemoteBundleCacheForTest,
-  type TianshuLocaleHost,
-} from './i18n/locale'
+
+interface TestWujieWindow extends Window {
+  __STELLAR_TIANQUAN_AUTH__?: StellarTianquanAuthBridge
+  $wujie?: {
+    props?: {
+      embedded?: boolean
+      workbenchHost?: WorkbenchHost
+      tianshuLocaleHost?: TianshuLocaleHost
+    }
+  }
+}
 
 const SAMPLE_SCHEMES = [
   {
@@ -238,7 +250,7 @@ function createFetchMock(recorded: RecordedCall[]) {
     const method = (init?.method ?? 'GET').toUpperCase()
     const headers = new Headers(init?.headers)
     const acceptLanguage = headers.get('Accept-Language')
-    const rawBody = typeof init?.body === 'string' ? JSON.parse(init.body) : undefined
+    const rawBody: unknown = typeof init?.body === 'string' ? JSON.parse(init.body) : undefined
     recorded.push({ url, method, acceptLanguage, body: rawBody })
 
     const jsonResp = (data: unknown, status = 200) =>
@@ -254,6 +266,19 @@ function createFetchMock(recorded: RecordedCall[]) {
           headers: { 'Content-Type': 'application/json' },
         },
       )
+
+    if (url.startsWith('/tianquan/api/v1/tianquan/me/permissions')) {
+      return jsonResp({
+        tenantId: 1,
+        tenantCode: 'control',
+        superAdmin: false,
+        username: 'portal-ops',
+        realName: '工作台运营员',
+        subscribedApps: ['bodu'],
+        pageCodes: Object.values(BODU_PAGE_CODES),
+        actionCodes: Object.values(BODU_ACTION_CODES),
+      })
+    }
 
     if (url.startsWith('/tianshu/api/v1/tianshu/i18n/runtime/pages')) {
       const parsed = new URL(url, 'http://localhost')
@@ -465,22 +490,9 @@ function createFetchMock(recorded: RecordedCall[]) {
   })
 }
 
-function renderBoduApp(initialPath = '/bodu/overview') {
+function renderBoduApp(initialPath = '/bodu/overview', workbenchHost?: WorkbenchHost) {
   window.history.pushState({}, '', initialPath)
-  const queryClient = new QueryClient({
-    defaultOptions: {
-      queries: { retry: false },
-    },
-  })
-  return render(
-    <I18nProvider>
-      <AdminThemeProvider>
-        <QueryClientProvider client={queryClient}>
-          <App />
-        </QueryClientProvider>
-      </AdminThemeProvider>
-    </I18nProvider>,
-  )
+  return render(<App workbenchHost={workbenchHost} queryRetry={false} />)
 }
 
 describe('Bodu Unified Membership Hub Workbench App', () => {
@@ -489,17 +501,55 @@ describe('Bodu Unified Membership Hub Workbench App', () => {
   beforeEach(async () => {
     recordedCalls = []
     window.localStorage.clear()
-    window.localStorage.setItem(LOCALE_STORAGE_KEY, 'zh-CN')
-    delete window.$wujie
-    resetCachedAuthStateForTest()
-    resetRemoteBundleCacheForTest()
+    window.localStorage.setItem(TIANSHU_LOCALE_STORAGE_KEY, 'zh-CN')
+    delete (window as TestWujieWindow).$wujie
+    delete (window as TestWujieWindow).__STELLAR_TIANQUAN_AUTH__
+    resetTianquanSessionForTest()
+    boduI18n.resetForTest()
     vi.stubGlobal('fetch', createFetchMock(recordedCalls))
-    await ensureBoduI18nInitialized()
+    await boduI18n.ensureInitialized()
   })
 
   afterEach(() => {
     cleanup()
+    delete (window as TestWujieWindow).$wujie
+    delete (window as TestWujieWindow).__STELLAR_TIANQUAN_AUTH__
     vi.unstubAllGlobals()
+  })
+
+  it('renders standalone shell with bodu-lang-toggle, navigation, and overview KPIs', async () => {
+    const { container } = renderBoduApp('/bodu/overview')
+
+    await waitFor(() => {
+      expect(screen.getByText('生效付费订阅')).toBeInTheDocument()
+      expect(screen.getAllByText('免费基础版').length).toBeGreaterThan(0)
+    })
+
+    expect(container.querySelector('[data-workbench-app-id="bodu"]')).toBeInTheDocument()
+    const langToggle = screen.getByTestId('bodu-lang-toggle')
+    expect(langToggle).toBeInTheDocument()
+
+    await act(async () => {
+      fireEvent.click(langToggle)
+    })
+
+    await waitFor(() => {
+      expect(screen.getByText('Active Paid Subscriptions')).toBeInTheDocument()
+      expect(screen.getAllByText('Free Starter').length).toBeGreaterThan(0)
+    })
+
+    // Navigate via standalone menu to Plans page
+    fireEvent.click(screen.getByText('Plans & Entitlement Matrix'))
+    await waitFor(() => {
+      expect(screen.getByTestId('scheme-item-smart-reader')).toBeInTheDocument()
+    })
+
+    await act(async () => {
+      fireEvent.click(screen.getByTestId('bodu-lang-toggle'))
+    })
+    await waitFor(() => {
+      expect(screen.getAllByText('会员体系').length).toBeGreaterThan(0)
+    })
   })
 
   it('renders overview KPIs and WorkspaceList table, switching zh-CN / en-US locale via tianshuLocaleHost bridge', async () => {
@@ -515,7 +565,7 @@ describe('Bodu Unified Membership Hub Workbench App', () => {
         return () => {}
       },
     }
-    window.$wujie = { props: { tianshuLocaleHost: localeHost } }
+    ;(window as TestWujieWindow).$wujie = { props: { tianshuLocaleHost: localeHost } }
 
     renderBoduApp('/bodu/overview')
 
@@ -562,11 +612,144 @@ describe('Bodu Unified Membership Hub Workbench App', () => {
 
     currentHostLocale = 'zh-CN'
     await act(async () => {
-      applyStoredLocale('zh-CN')
+      writePlatformLocale('zh-CN')
     })
     await waitFor(() => {
       expect(screen.getByText('生效付费订阅')).toBeInTheDocument()
     })
+  })
+
+  it('registers catalog and navigates across /workbench, /plans, /subscriptions, and /quotas in Wujie EmbeddedWorkbench mode', async () => {
+    let attachedPort: WorkbenchPort | undefined
+    const catalogUpdates: AppCatalogUpdate[] = []
+    const navRequests: RouteRequest[] = []
+
+    const workbenchHost: WorkbenchHost = {
+      attach: (port) => {
+        attachedPort = port
+        return bridgeOk()
+      },
+      reportCatalog: (update) => {
+        catalogUpdates.push(update)
+        return bridgeOk()
+      },
+      requestNavigation: (req) => {
+        navRequests.push(req)
+        return bridgeOk()
+      },
+    }
+
+    ;(window as TestWujieWindow).__STELLAR_TIANQUAN_AUTH__ = {
+      getAccessToken: () => 'portal-bridge-jwt-token',
+      ensureFreshAccessToken: async () => 'portal-bridge-jwt-token',
+      getTenantCode: () => 'control',
+    }
+    ;(window as TestWujieWindow).$wujie = {
+      props: { embedded: true, workbenchHost },
+    }
+
+    renderBoduApp('/bodu/')
+
+    await waitFor(() => {
+      const readyCatalog = catalogUpdates.find((u) => u.status === 'ready')
+      expect(readyCatalog).toBeDefined()
+      expect(readyCatalog?.pages.map((p) => p.pattern)).toEqual([
+        '/workbench',
+        '/plans',
+        '/subscriptions',
+        '/quotas',
+      ])
+    })
+
+    expect(attachedPort).toBeDefined()
+    expect(screen.queryByTestId('bodu-lang-toggle')).toBeNull()
+
+    // Present /overview (legacy redirect -> /workbench)
+    await act(async () => {
+      const res = await attachedPort!.present({
+        mode: 'show',
+        navigationId: 1,
+        tabKey: 'tab-overview',
+        target: { path: '/overview', search: '' },
+        signal: new AbortController().signal,
+      })
+      expect(res).toEqual({ ok: true })
+    })
+    await waitFor(() => {
+      expect(screen.getByText('生效付费订阅')).toBeInTheDocument()
+    })
+
+    // Present /plans
+    await act(async () => {
+      const res = await attachedPort!.present({
+        mode: 'show',
+        navigationId: 2,
+        tabKey: 'tab-plans',
+        target: { path: '/plans', search: '?appCode=developer-api' },
+        signal: new AbortController().signal,
+      })
+      expect(res).toEqual({ ok: true })
+    })
+    await waitFor(() => {
+      expect(screen.getByTestId('scheme-item-developer-api')).toBeInTheDocument()
+    })
+
+    // Present /subscriptions
+    await act(async () => {
+      const res = await attachedPort!.present({
+        mode: 'show',
+        navigationId: 3,
+        tabKey: 'tab-subs',
+        target: { path: '/subscriptions', search: '' },
+        signal: new AbortController().signal,
+      })
+      expect(res).toEqual({ ok: true })
+    })
+    await waitFor(() => {
+      expect(screen.getByText('liesi-sub-100001')).toBeInTheDocument()
+    })
+
+    // Present /quotas
+    await act(async () => {
+      const res = await attachedPort!.present({
+        mode: 'show',
+        navigationId: 4,
+        tabKey: 'tab-quotas',
+        target: { path: '/quotas', search: '' },
+        signal: new AbortController().signal,
+      })
+      expect(res).toEqual({ ok: true })
+    })
+    await waitFor(() => {
+      expect(screen.getByText('1100')).toBeInTheDocument()
+    })
+
+    // Unknown route returns NOT_FOUND
+    const notFound = await attachedPort!.present({
+      mode: 'show',
+      navigationId: 5,
+      tabKey: 'tab-missing',
+      target: { path: '/non-existent-route', search: '' },
+      signal: new AbortController().signal,
+    })
+    expect(notFound).toEqual({ ok: false, code: 'NOT_FOUND' })
+
+    // Close active tab returns to idle
+    const leaveCheck = attachedPort!.checkLeave({ reason: 'close', tabKey: 'tab-quotas' })
+    expect(leaveCheck.ok).toBe(true)
+    if (leaveCheck.ok) {
+      await act(async () => {
+        const closed = await attachedPort!.present({
+          mode: 'close',
+          navigationId: 6,
+          tabKey: 'tab-quotas',
+          guardRevision: leaveCheck.guardRevision,
+          signal: new AbortController().signal,
+        })
+        expect(closed).toEqual({ ok: true })
+      })
+    }
+    expect(navRequests).toHaveLength(0)
   })
 
   it('supports multi-scheme plan table and inline cross-tier entitlement matrix batch editing without C-end pricing cards', async () => {
@@ -599,9 +782,9 @@ describe('Bodu Unified Membership Hub Workbench App', () => {
       const items = (matrixPut?.body as { items: Array<Record<string, unknown>> })
         .items
       expect(items).toHaveLength(1)
-      expect(items[0].planId).toBe(11)
+      expect(items[0]?.planId).toBe(11)
       expect(
-        (items[0].features as Record<string, unknown>).webhook_push_enabled,
+        (items[0]?.features as Record<string, unknown>).webhook_push_enabled,
       ).toBe(true)
     })
   })

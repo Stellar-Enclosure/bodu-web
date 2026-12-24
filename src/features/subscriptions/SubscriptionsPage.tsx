@@ -6,7 +6,9 @@ import {
   WorkspaceEllipsisText,
   WorkspaceList,
   WorkspaceTable,
+  usePlatformLocale,
   useT,
+  useTianquanSession,
   type WorkspaceTableColumn,
 } from '@stellar-enclosure/stellar-enclosure-web-shared'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -25,16 +27,14 @@ import {
   Tooltip,
 } from 'antd'
 import { useMemo, useState } from 'react'
+import { BODU_ACTION_CODES } from '../../permissions/codes'
+import { fetchBoduPlans, fetchBoduSchemes } from '../plans/api'
+import { formatUtcTimestamp } from '../shared/format'
 import {
-  fetchBoduPlans,
-  fetchBoduSchemes,
   fetchBoduSubscriptions,
   grantBoduSubscription,
   type CustomerSubscriptionItem,
-} from '../api/boduAdminApi'
-import { useAuth } from '../auth/AuthContext'
-import { useBoduLocale } from '../i18n/locale'
-import { formatUtcTimestamp } from '../lib/format'
+} from './api'
 
 interface GrantFormValues {
   customerId: number
@@ -49,9 +49,9 @@ interface GrantFormValues {
 export function SubscriptionsPage() {
   const t = useT('bodu.subscriptions')
   const tc = useT('common')
-  const { locale, isEn } = useBoduLocale()
-  const { can } = useAuth()
-  const canGrant = can('bodu:subscription:grant')
+  const { locale, isEn } = usePlatformLocale()
+  const { allowsAction } = useTianquanSession()
+  const canGrant = allowsAction(BODU_ACTION_CODES.subscriptionGrant)
   const { message } = AntdApp.useApp()
   const queryClient = useQueryClient()
 
@@ -537,7 +537,7 @@ export function SubscriptionsPage() {
               type="primary"
               icon={<GiftOutlined />}
               disabled={!canGrant}
-              data-permission="bodu:subscription:grant"
+              data-permission={BODU_ACTION_CODES.subscriptionGrant}
               data-testid="grant-subscription-btn"
               onClick={() => openGrantModal()}
             >

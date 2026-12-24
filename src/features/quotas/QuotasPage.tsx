@@ -6,7 +6,9 @@ import {
   WorkspaceEllipsisText,
   WorkspaceList,
   WorkspaceTable,
+  usePlatformLocale,
   useT,
+  useTianquanSession,
   type WorkspaceTableColumn,
 } from '@stellar-enclosure/stellar-enclosure-web-shared'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -27,17 +29,16 @@ import {
   Typography,
 } from 'antd'
 import { useMemo, useState } from 'react'
+import { BODU_ACTION_CODES } from '../../permissions/codes'
+import { fetchBoduSchemes } from '../plans/api'
+import { formatUtcTimestamp } from '../shared/format'
 import {
   creditBoduQuota,
   fetchBoduQuotaLedger,
   fetchBoduQuotaWallets,
-  fetchBoduSchemes,
   type QuotaLedgerItem,
   type QuotaWalletItem,
-} from '../api/boduAdminApi'
-import { useAuth } from '../auth/AuthContext'
-import { useBoduLocale } from '../i18n/locale'
-import { formatUtcTimestamp } from '../lib/format'
+} from './api'
 
 interface CreditFormValues {
   customerId: number
@@ -53,9 +54,9 @@ interface CreditFormValues {
 export function QuotasPage() {
   const t = useT('bodu.quotas')
   const tc = useT('common')
-  const { locale, isEn } = useBoduLocale()
-  const { can } = useAuth()
-  const canCredit = can('bodu:quota:credit')
+  const { locale, isEn } = usePlatformLocale()
+  const { allowsAction } = useTianquanSession()
+  const canCredit = allowsAction(BODU_ACTION_CODES.quotaCredit)
   const { message } = AntdApp.useApp()
   const queryClient = useQueryClient()
 
@@ -665,7 +666,7 @@ export function QuotasPage() {
                 type="primary"
                 icon={<PlusCircleOutlined />}
                 disabled={!canCredit}
-                data-permission="bodu:quota:credit"
+                data-permission={BODU_ACTION_CODES.quotaCredit}
                 data-testid="credit-quota-btn"
                 onClick={() => openCreditModal()}
               >

@@ -12,16 +12,26 @@ if (typeof window !== 'undefined' && typeof window.matchMedia !== 'function') {
   Object.defineProperty(window, 'matchMedia', {
     writable: true,
     configurable: true,
-    value: (query: string): MediaQueryList => ({
-      matches: false,
-      media: query,
-      onchange: null,
-      addListener: () => {},
-      removeListener: () => {},
-      addEventListener: () => {},
-      removeEventListener: () => {},
-      dispatchEvent: () => false,
-    }),
+    value: (query: string): MediaQueryList => {
+      const minWidth = /min-width:\s*(\d+)px/.exec(query)
+      const maxWidth = /max-width:\s*(\d+)px/.exec(query)
+      const viewportWidth = 1280
+      const matches = minWidth
+        ? viewportWidth >= Number(minWidth[1])
+        : maxWidth
+          ? viewportWidth <= Number(maxWidth[1])
+          : false
+      return {
+        matches,
+        media: query,
+        onchange: null,
+        addListener: () => {},
+        removeListener: () => {},
+        addEventListener: () => {},
+        removeEventListener: () => {},
+        dispatchEvent: () => false,
+      }
+    },
   })
 }
 

@@ -1,11 +1,8 @@
+import type { StellarI18nCatalogs } from '@stellar-enclosure/stellar-enclosure-web-shared'
+
 export type BoduLocale = 'zh-CN' | 'en-US'
 
-export type BoduCatalogResources = Record<
-  BoduLocale,
-  Record<string, Record<string, string>>
->
-
-export const boduCatalogs: BoduCatalogResources = {
+export const boduCatalogs: StellarI18nCatalogs = {
   'zh-CN': {
     common: {
       platformTitle: '帛度 · 统一会员中台',

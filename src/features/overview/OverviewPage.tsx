@@ -11,6 +11,7 @@ import {
   WorkspaceEllipsisText,
   WorkspaceList,
   WorkspaceTable,
+  usePlatformLocale,
   useT,
   type WorkspaceTableColumn,
 } from '@stellar-enclosure/stellar-enclosure-web-shared'
@@ -29,19 +30,15 @@ import {
   Typography,
 } from 'antd'
 import { useMemo, useState } from 'react'
-import {
-  fetchBoduOverview,
-  fetchBoduSchemes,
-  type PlanDistributionItem,
-} from '../api/boduAdminApi'
-import { useBoduLocale } from '../i18n/locale'
-import { formatPriceCents } from '../lib/format'
+import { fetchBoduSchemes } from '../plans/api'
+import { formatPriceCents } from '../shared/format'
 import {
   getBillingCycleLabel,
   getBillingCycleOptions,
   getMemberTypeOptions,
   renderMemberTypeTag,
-} from '../lib/membershipLabels'
+} from '../shared/membershipLabels'
+import { fetchBoduOverview, type PlanDistributionItem } from './api'
 
 interface DonutSlice {
   readonly key: string
@@ -160,7 +157,7 @@ function SvgDonutBreakdown({
 export function OverviewPage() {
   const t = useT('bodu.overview')
   const tc = useT('common')
-  const { locale, isEn } = useBoduLocale()
+  const { locale, isEn } = usePlatformLocale()
 
   const [selectedAppCode, setSelectedAppCode] = useState<string>('')
   const [rankDim, setRankDim] = useState<'plan' | 'scheme'>('plan')

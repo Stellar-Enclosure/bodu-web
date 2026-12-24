@@ -16,7 +16,9 @@ import {
   WorkspaceList,
   WorkspaceOverflowTags,
   WorkspaceTable,
+  usePlatformLocale,
   useT,
+  useTianquanSession,
   type WorkspaceOverflowTagItem,
   type WorkspaceTableColumn,
 } from '@stellar-enclosure/stellar-enclosure-web-shared'
@@ -42,6 +44,20 @@ import {
   Typography,
 } from 'antd'
 import { useMemo, useState } from 'react'
+import { BODU_ACTION_CODES } from '../../permissions/codes'
+import { formatPriceCents, formatStorageMb } from '../shared/format'
+import {
+  getBillingCycleLabel,
+  getBillingCycleOptions,
+  getCategoryOptions,
+  getMemberTypeOptions,
+  getSchemeTypeLabel,
+  getSchemeTypeOptions,
+  getValueTypeLabel,
+  getValueTypeOptions,
+  renderCategoryTag,
+  renderMemberTypeTag,
+} from '../shared/membershipLabels'
 import {
   createBoduEntitlement,
   createBoduPlan,
@@ -60,22 +76,7 @@ import {
   type AdminSchemeItem,
   type AdminSchemeUpsertPayload,
   type MatrixPlanUpdateItem,
-} from '../api/boduAdminApi'
-import { useAuth } from '../auth/AuthContext'
-import { useBoduLocale } from '../i18n/locale'
-import { formatPriceCents, formatStorageMb } from '../lib/format'
-import {
-  getBillingCycleLabel,
-  getBillingCycleOptions,
-  getCategoryOptions,
-  getMemberTypeOptions,
-  getSchemeTypeLabel,
-  getSchemeTypeOptions,
-  getValueTypeLabel,
-  getValueTypeOptions,
-  renderCategoryTag,
-  renderMemberTypeTag,
-} from '../lib/membershipLabels'
+} from './api'
 
 type PlansViewMode = 'plans' | 'matrix' | 'entitlements'
 
@@ -185,9 +186,9 @@ function formatEntitlementDisplayValue(
 export function PlansPage() {
   const t = useT('bodu.plans')
   const tc = useT('common')
-  const { locale, isEn } = useBoduLocale()
-  const { can } = useAuth()
-  const canWritePlan = can('bodu:plan:write')
+  const { locale, isEn } = usePlatformLocale()
+  const { allowsAction } = useTianquanSession()
+  const canWritePlan = allowsAction(BODU_ACTION_CODES.planWrite)
   const { message } = AntdApp.useApp()
   const queryClient = useQueryClient()
 
@@ -1816,7 +1817,7 @@ export function PlansPage() {
                       type="primary"
                       icon={<PlusOutlined />}
                       disabled={!canWritePlan}
-                      data-permission="bodu:plan:write"
+                      data-permission={BODU_ACTION_CODES.planWrite}
                       data-testid="create-plan-btn"
                       onClick={() => openCreatePlanModal()}
                     >
