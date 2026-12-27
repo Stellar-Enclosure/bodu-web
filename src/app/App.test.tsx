@@ -241,6 +241,8 @@ interface RecordedCall {
   readonly url: string
   readonly method: string
   readonly acceptLanguage: string | null
+  readonly csrfHeader: string | null
+  readonly credentials?: RequestCredentials
   readonly body: unknown
 }
 
@@ -250,8 +252,16 @@ function createFetchMock(recorded: RecordedCall[]) {
     const method = (init?.method ?? 'GET').toUpperCase()
     const headers = new Headers(init?.headers)
     const acceptLanguage = headers.get('Accept-Language')
+    const csrfHeader = headers.get('X-CSRF')
     const rawBody: unknown = typeof init?.body === 'string' ? JSON.parse(init.body) : undefined
-    recorded.push({ url, method, acceptLanguage, body: rawBody })
+    recorded.push({
+      url,
+      method,
+      acceptLanguage,
+      csrfHeader,
+      credentials: init?.credentials,
+      body: rawBody,
+    })
 
     const jsonResp = (data: unknown, status = 200) =>
       new Response(
@@ -267,7 +277,7 @@ function createFetchMock(recorded: RecordedCall[]) {
         },
       )
 
-    if (url.startsWith('/tianquan/api/v1/tianquan/me/permissions')) {
+    if (url.endsWith('/bff/auth/me')) {
       return jsonResp({
         tenantId: 1,
         tenantCode: 'control',
@@ -582,6 +592,13 @@ describe('Bodu Unified Membership Hub Workbench App', () => {
         c.acceptLanguage === 'zh-CN',
     )
     expect(zhOverviewCall).toBeDefined()
+    expect(zhOverviewCall?.csrfHeader).toBe('1')
+    expect(zhOverviewCall?.credentials).toBe('same-origin')
+    expect(
+      recordedCalls.some(
+        (c) => c.url.endsWith('/bff/auth/me') && c.csrfHeader === '1' && c.credentials === 'same-origin',
+      ),
+    ).toBe(true)
 
     expect(connectedChangeLocale).toBeTypeOf('function')
     await act(async () => {
@@ -640,8 +657,6 @@ describe('Bodu Unified Membership Hub Workbench App', () => {
     }
 
     ;(window as TestWujieWindow).__STELLAR_TIANQUAN_AUTH__ = {
-      getAccessToken: () => 'portal-bridge-jwt-token',
-      ensureFreshAccessToken: async () => 'portal-bridge-jwt-token',
       getTenantCode: () => 'control',
     }
     ;(window as TestWujieWindow).$wujie = {

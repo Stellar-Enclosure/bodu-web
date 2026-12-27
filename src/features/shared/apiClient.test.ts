@@ -41,7 +41,9 @@ describe('boduApiClient envelope unwrapping & error handling', () => {
     )
     delete (window as RuntimeConfigWindow).__STELLAR_CONFIG__
 
-    const fetchMock = vi.fn(async () => {
+    const fetchMock = vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) => {
+      expect(init?.credentials).toBe('same-origin')
+      expect(new Headers(init?.headers).get('X-CSRF')).toBe('1')
       return new Response(
         JSON.stringify({
           success: true,
